@@ -1,0 +1,101 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": true,
+		"includes": ["**", "!**/package-lock.json", "!**/*.md"]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"lineWidth": 120
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"correctness": {
+				"noUnusedImports": "error",
+				"noUnusedVariables": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUndeclaredDependencies": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "error",
+				"noTsIgnore": "error",
+				"noImportCycles": "error",
+				"noEvolvingTypes": "error"
+			},
+			"style": {
+				"noNonNullAssertion": "error",
+				"useImportType": "error",
+				"useExportType": "error",
+				"useThrowOnlyError": "error",
+				"useThrowNewError": "error",
+				"noParameterAssign": "error",
+				"useConst": "error",
+				"useBlockStatements": "error",
+				"noUselessElse": "error"
+			},
+			"nursery": {
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error",
+				"useAwaitThenable": "error",
+				"useExhaustiveSwitchCases": "error",
+				"noUselessTypeAssertion": "error",
+				"noUnsafeReturn": "error",
+				"noUnsafePlusOperands": "error",
+				"noRedundantTypeConstituents": "error",
+				"usePromiseRejectErrors": "error",
+				"noUselessAwait": "error",
+				"noMisusedSpread": "error"
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["src/**"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"useExplicitReturnType": {
+							"level": "error",
+							"options": {
+								"allowExpressions": true
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/**", "!src/cli.ts"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noNodejsModules": "error",
+						"noProcessGlobal": "error"
+					}
+				}
+			}
+		}
+	]
+}

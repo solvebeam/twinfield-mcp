@@ -1,0 +1,67 @@
+{
+	"name": "@solvebeam/twinfield-mcp",
+	"version": "0.1.0",
+	"description": "Model Context Protocol (MCP) server for Twinfield, built on the Twinfield JavaScript SDK. Run it locally with npx or host it yourself.",
+	"keywords": [
+		"twinfield",
+		"wolters-kluwer",
+		"accounting",
+		"mcp",
+		"model-context-protocol",
+		"cloudflare-workers"
+	],
+	"homepage": "https://github.com/solvebeam/twinfield-mcp#readme",
+	"bugs": "https://github.com/solvebeam/twinfield-mcp/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/solvebeam/twinfield-mcp.git"
+	},
+	"license": "MIT",
+	"author": "SolveBeam",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"bin": {
+		"twinfield-mcp": "dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"src",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"inspector": "npx @modelcontextprotocol/inspector node dist/cli.js",
+		"prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.32.2",
+		"@solvebeam/twinfield": "^0.1.0",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"@solvebeam/twinfield-fixtures": "^1.0.1",
+		"@types/node": "^22.20.7",
+		"@vitest/coverage-v8": "^5.1.2",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
+	}
+}

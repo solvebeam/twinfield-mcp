@@ -1,0 +1,12 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"module": "Preserve",
+		"moduleResolution": "Bundler",
+		"resolveJsonModule": true,
+		"rootDir": ".",
+		"noEmit": true,
+		"types": ["vite/client", "node"]
+	},
+	"include": ["src", "tests", "vitest.config.ts"]
+}
