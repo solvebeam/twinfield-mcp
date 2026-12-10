@@ -7,7 +7,7 @@ const readOnly = { readOnlyHint: true, openWorldHint: true } as const;
 
 export function registerOrganisationTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(
-		'get_session',
+		'get-session',
 		{
 			title: 'Get session',
 			description:
@@ -23,7 +23,7 @@ export function registerOrganisationTools(server: McpServer, context: ToolContex
 	);
 
 	server.registerTool(
-		'list_offices',
+		'list-offices',
 		{
 			title: 'List offices',
 			description:
@@ -54,7 +54,7 @@ export function registerOrganisationTools(server: McpServer, context: ToolContex
 	);
 
 	server.registerTool(
-		'get_office',
+		'get-office',
 		{
 			title: 'Get office',
 			description:

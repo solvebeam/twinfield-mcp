@@ -23,7 +23,7 @@ const description = `Read one item with the Twinfield XML web services (ProcessX
 - salesinvoice: a sales invoice of the invoicing module. \`code\` the invoice type, e.g. \`FACTUUR\`; \`invoicenumber\`.
 - article, vat, user, projectrate: \`code\`.
 
-Use finder_search to find codes. See https://developers.twinfield.com/documentation/api/`;
+Use finder-search to find codes. See https://developers.twinfield.com/documentation/api/`;
 
 export function registerReadTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(

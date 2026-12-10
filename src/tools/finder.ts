@@ -20,7 +20,7 @@ See https://developers.twinfield.com/documentation/api/request-data/finder`;
 
 export function registerFinderTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(
-		'finder_search',
+		'finder-search',
 		{
 			title: 'Finder search',
 			description,

@@ -25,7 +25,7 @@ const criterion = z.object({
 
 export function registerBrowseTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(
-		'get_browse_definition',
+		'get-browse-definition',
 		{
 			title: 'Get browse definition',
 			description: `The columns of a browse code: per field the label, whether it is visible (a field that is not visible can only be a criterion), and whether it can be a criterion. Read it before you call browse.
@@ -46,7 +46,7 @@ See https://developers.twinfield.com/documentation/api/request-data/browse-data`
 	);
 
 	server.registerTool(
-		'list_browse_fields',
+		'list-browse-fields',
 		{
 			title: 'List browse fields',
 			description:
@@ -80,7 +80,7 @@ See https://developers.twinfield.com/documentation/api/request-data/browse-data`
 - A criterion on a field that is not a column only selects. Some fields can only be a criterion, e.g. \`fin.trs.head.yearperiod\` in 030_3.
 - A whole year: \`between\` \`2026/00\` and \`2026/55\`.
 
-Call get_browse_definition first for the fields of a browse code.`,
+Call get-browse-definition first for the fields of a browse code.`,
 			inputSchema: {
 				office: officeParameter,
 				code: codeParameter,

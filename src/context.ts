@@ -12,7 +12,7 @@ export const officeParameter = z
 	.min(1)
 	.optional()
 	.describe(
-		'The office (company, administration) code, e.g. `1000`. Use list_offices to find the codes. Optional when the server has a default office.',
+		'The office (company, administration) code, e.g. `1000`. Use list-offices to find the codes. Optional when the server has a default office.',
 	);
 
 /** A client for the office of the call, else the default office. */
@@ -20,7 +20,7 @@ export function companyClient(context: ToolContext, office: string | undefined):
 	const code = office ?? context.defaultOffice;
 
 	if (code === undefined) {
-		throw new Error('No office given and the server has no default office. Call list_offices and pass `office`.');
+		throw new Error('No office given and the server has no default office. Call list-offices and pass `office`.');
 	}
 
 	return context.twinfield.company(code);

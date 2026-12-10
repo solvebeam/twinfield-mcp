@@ -48,14 +48,14 @@ Or in the configuration of Claude Desktop, Cursor and others:
 
 | Tool | Description |
 | --- | --- |
-| `get_session` | The logged-in user and organisation. |
-| `list_offices` | The offices (administrations) the user has access to. |
-| `get_office` | An office with all its settings. |
-| `finder_search` | The Finder: search dimensions (customers, suppliers, general ledger accounts, …), day books, VAT codes, periods and more. |
-| `get_browse_definition` | The fields of a browse code, and which can be a criterion. |
-| `list_browse_fields` | Browse fields with their data type and fixed values. |
+| `get-session` | The logged-in user and organisation. |
+| `list-offices` | The offices (administrations) the user has access to. |
+| `get-office` | An office with all its settings. |
+| `finder-search` | The Finder: search dimensions (customers, suppliers, general ledger accounts, …), day books, VAT codes, periods and more. |
+| `get-browse-definition` | The fields of a browse code, and which can be a criterion. |
+| `list-browse-fields` | Browse fields with their data type and fixed values. |
 | `browse` | Financial data with a browse code, e.g. general ledger details (030_3) or open customer items (100). |
-| `list_periods` | The years of an office, or the periods of a year. |
+| `list-periods` | The years of an office, or the periods of a year. |
 | `read` | One item with ProcessXml read, as Twinfield XML: a dimension, transaction, sales invoice, article, VAT code, user or project rate. |
 
 All tools are read-only and say so with the `readOnlyHint` annotation.

@@ -5,7 +5,7 @@ import { jsonResult, run } from '../result.js';
 
 export function registerPeriodTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(
-		'list_periods',
+		'list-periods',
 		{
 			title: 'List periods',
 			description:

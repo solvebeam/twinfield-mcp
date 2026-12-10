@@ -30,13 +30,13 @@ describe('tools', () => {
 
 		expect(tools.map((tool) => tool.name).sort()).toEqual([
 			'browse',
-			'finder_search',
-			'get_browse_definition',
-			'get_office',
-			'get_session',
-			'list_browse_fields',
-			'list_offices',
-			'list_periods',
+			'finder-search',
+			'get-browse-definition',
+			'get-office',
+			'get-session',
+			'list-browse-fields',
+			'list-offices',
+			'list-periods',
 			'read',
 		]);
 		expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
@@ -45,15 +45,15 @@ describe('tools', () => {
 	it('gives instructions to the client', async () => {
 		const { client } = await connect();
 
-		expect(client.getInstructions()).toContain('list_offices');
+		expect(client.getInstructions()).toContain('list-offices');
 	});
 });
 
-describe('get_session', () => {
+describe('get-session', () => {
 	it('returns the user and organisation, without the access token', async () => {
 		const { call } = await connect({ defaultOffice: '1000' });
 
-		const result = await call('get_session');
+		const result = await call('get-session');
 
 		expect(result.structuredContent).toEqual({
 			userCode: 'JDOE',
@@ -65,11 +65,11 @@ describe('get_session', () => {
 	});
 });
 
-describe('list_offices', () => {
+describe('list-offices', () => {
 	it('lists the offices over all Finder pages', async () => {
 		const { call } = await connect({ responses: [xmlResponse(officesPage1), xmlResponse(officesPage2)] });
 
-		const result = await call('list_offices');
+		const result = await call('list-offices');
 
 		expect(result.isError).toBeUndefined();
 		expect(result.structuredContent?.offices).toContainEqual({
@@ -155,9 +155,9 @@ describe('office', () => {
 	it('asks for an office when there is no default office', async () => {
 		const { call } = await connect();
 
-		const result = await call('list_periods', {});
+		const result = await call('list-periods', {});
 
 		expect(result.isError).toBe(true);
-		expect(text(result)).toContain('list_offices');
+		expect(text(result)).toContain('list-offices');
 	});
 });
