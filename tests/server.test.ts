@@ -4,6 +4,7 @@ import customerNotFound from '@solvebeam/twinfield-fixtures/soap/customer-read-n
 import officesPage1 from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-page-1.xml?raw';
 import officesPage2 from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-page-2.xml?raw';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_TOOLSETS, parseToolsets, TOOLSETS } from '../src/index.js';
 import { connect, organisation, processXmlRequest, text, xmlResponse } from './helpers.js';
 
 const columns0303 = [
@@ -23,8 +24,8 @@ const columns0303 = [
 ];
 
 describe('tools', () => {
-	it('lists the read-only tools', async () => {
-		const { client } = await connect();
+	it('always has the core tools', async () => {
+		const { client } = await connect({ toolsets: [] });
 
 		const { tools } = await client.listTools();
 
@@ -43,6 +44,59 @@ describe('tools', () => {
 		for (const { name, annotations } of tools) {
 			expect(annotations, name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
 		}
+	});
+
+	it('only reads without write', async () => {
+		const { client } = await connect({ toolsets: parseToolsets('all') });
+		const { tools } = await client.listTools();
+
+		for (const { name, annotations } of tools) {
+			expect(annotations, name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+		}
+	});
+
+	it('says what each write tool does, and asks the user first', async () => {
+		const { client } = await connect({ write: true, toolsets: parseToolsets('all') });
+		const { tools } = await client.listTools();
+		const names = tools.map(({ name }) => name);
+
+		expect(new Set(names).size).toBe(names.length);
+
+		for (const { name, annotations, description } of tools) {
+			expect(annotations?.readOnlyHint, name).toBeTypeOf('boolean');
+			expect(annotations?.destructiveHint, name).toBeTypeOf('boolean');
+			expect(annotations?.openWorldHint, name).toBe(true);
+
+			if (annotations?.readOnlyHint === false) {
+				expect(description, name).toContain('wait until they agree');
+			}
+		}
+	});
+
+	it('adds only the chosen toolsets', async () => {
+		const all = (await (await connect({ write: true, toolsets: parseToolsets('all') })).client.listTools()).tools
+			.length;
+		const some = (await (await connect({ write: true, toolsets: ['transactions'] })).client.listTools()).tools.length;
+
+		expect(some).toBeGreaterThan(9);
+		expect(some).toBeLessThan(all);
+	});
+
+	it('adds the default toolsets without a choice', async () => {
+		const names = (await (await connect({ toolsets: 'default' })).client.listTools()).tools.map(({ name }) => name);
+
+		expect(names).toContain('get-transaction');
+		expect(names).toContain('get-customer');
+		expect(names).not.toContain('get-budget-totals');
+	});
+
+	it('parses a list of toolsets', () => {
+		expect(parseToolsets(undefined)).toEqual(DEFAULT_TOOLSETS);
+		expect(parseToolsets('')).toEqual(DEFAULT_TOOLSETS);
+		expect(parseToolsets('all')).toEqual(Object.keys(TOOLSETS));
+		expect(parseToolsets(' transactions, relations ')).toEqual(['transactions', 'relations']);
+		expect(parseToolsets('default,budgets')).toEqual([...DEFAULT_TOOLSETS, 'budgets']);
+		expect(() => parseToolsets('transactions,payroll')).toThrow('Unknown toolset "payroll"');
 	});
 
 	it('gives instructions to the client', async () => {
@@ -140,7 +194,9 @@ describe('read', () => {
 		const result = await call('read', { office: '1000', type: 'dimensions', dimtype: 'DEB', code: '9999' });
 
 		expect(result.isError).toBe(true);
-		expect(result.content).toHaveLength(2);
+		expect(result.content).toHaveLength(3);
+		expect(result.content.at(1)).toMatchObject({ type: 'text', text: expect.stringMatching(/^error at /) });
+		expect(result.content.at(-1)).toMatchObject({ type: 'text', text: expect.stringMatching(/^<dimension/) });
 	});
 
 	it('needs the elements of the read type', async () => {
