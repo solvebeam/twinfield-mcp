@@ -3,8 +3,7 @@ import { BrowseCode, browseCodeLabel } from '@solvebeam/twinfield';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { jsonResult, run } from '../result.js';
-
-const readOnly = { readOnlyHint: true, openWorldHint: true } as const;
+import { readOnly } from './annotations.js';
 
 const browseCodes = Object.values(BrowseCode)
 	.map((code) => `- ${code}: ${browseCodeLabel(code)}`)

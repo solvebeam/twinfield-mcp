@@ -3,6 +3,7 @@ import { FinderType } from '@solvebeam/twinfield';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { jsonResult, run } from '../result.js';
+import { readOnly } from './annotations.js';
 
 const finderTypes = Object.values(FinderType) as [FinderType, ...FinderType[]];
 
@@ -39,7 +40,7 @@ export function registerFinderTools(server: McpServer, context: ToolContext): vo
 				limit: z.number().int().min(1).max(1000).default(100).describe('The maximum number of rows.'),
 				offset: z.number().int().min(0).default(0).describe('The number of rows to skip, for the next page.'),
 			}),
-			annotations: { readOnlyHint: true, openWorldHint: true },
+			annotations: readOnly,
 		},
 		({ office, type, pattern, field, options, limit, offset }) =>
 			run(async () => {

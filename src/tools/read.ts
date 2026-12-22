@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { run, textResult } from '../result.js';
+import { readOnly } from './annotations.js';
 
 /** The ProcessXml read requests and their elements after `<type>`, as documented by Twinfield. */
 const readTypes = {
@@ -39,7 +40,7 @@ export function registerReadTools(server: McpServer, context: ToolContext): void
 				number: z.string().optional().describe('For `transaction`: the transaction number.'),
 				invoicenumber: z.string().optional().describe('For `salesinvoice`: the invoice number.'),
 			}),
-			annotations: { readOnlyHint: true, openWorldHint: true },
+			annotations: readOnly,
 		},
 		({ office, type, ...values }) =>
 			run(async () => {

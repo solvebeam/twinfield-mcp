@@ -39,7 +39,10 @@ describe('tools', () => {
 			'list-periods',
 			'read',
 		]);
-		expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
+
+		for (const { name, annotations } of tools) {
+			expect(annotations, name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+		}
 	});
 
 	it('gives instructions to the client', async () => {

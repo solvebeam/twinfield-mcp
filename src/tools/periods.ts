@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { jsonResult, run } from '../result.js';
+import { readOnly } from './annotations.js';
 
 export function registerPeriodTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(
@@ -14,7 +15,7 @@ export function registerPeriodTools(server: McpServer, context: ToolContext): vo
 				office: officeParameter,
 				year: z.number().int().min(1900).max(2999).optional().describe('The year, e.g. `2026`. Omit for the years.'),
 			}),
-			annotations: { readOnlyHint: true, openWorldHint: true },
+			annotations: readOnly,
 		},
 		({ office, year }) =>
 			run(async () => {

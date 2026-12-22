@@ -2,8 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { ToolContext } from '../context.js';
 import { jsonResult, run } from '../result.js';
-
-const readOnly = { readOnlyHint: true, openWorldHint: true } as const;
+import { readOnly } from './annotations.js';
 
 export function registerOrganisationTools(server: McpServer, context: ToolContext): void {
 	server.registerTool(
