@@ -1,6 +1,6 @@
 {
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-	"name": "com.solvebeam/twinfield",
+	"name": "io.github.solvebeam/twinfield",
 	"title": "Twinfield MCP by SolveBeam",
 	"description": "Read your Twinfield accounting data and, if you turn it on, prepare provisional transactions.",
 	"version": "0.1.0",
