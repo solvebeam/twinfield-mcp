@@ -54,7 +54,7 @@
 	},
 	"dependencies": {
 		"@modelcontextprotocol/server": "^2.6.0",
-		"@solvebeam/twinfield": "^0.1.0",
+		"@solvebeam/twinfield": "^0.2.0",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
