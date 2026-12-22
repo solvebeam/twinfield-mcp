@@ -37,7 +37,7 @@ See https://developers.twinfield.com/documentation/api/request-data/browse-data`
 			annotations: readOnly,
 		},
 		({ office, code }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const { company: _company, ...definition } = await companyClient(context, office).browseDefinitions.get(code);
 
 				return jsonResult(definition);
@@ -60,7 +60,7 @@ See https://developers.twinfield.com/documentation/api/request-data/browse-data`
 			annotations: readOnly,
 		},
 		({ office, prefix }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const fields = await companyClient(context, office).browseDefinitions.fields();
 
 				return jsonResult({
@@ -101,7 +101,7 @@ Call get-browse-definition first for the fields of a browse code.`,
 			annotations: readOnly,
 		},
 		({ office, code, columns, criteria, sort, maxRows }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let query = companyClient(context, office)
 					.browse(code)
 					.columns(...columns);

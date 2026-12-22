@@ -1,5 +1,6 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
-import { PayAndCollectError, ProcessXmlError } from '@solvebeam/twinfield';
+import { PayAndCollectError, ProcessXmlError, type ProcessXmlMessage } from '@solvebeam/twinfield';
+import type { ToolContext } from './context.js';
 
 /** A tool result with a value as JSON text, and the same value as structured content when it is an object. */
 export function jsonResult(value: unknown): CallToolResult {
@@ -53,11 +54,41 @@ export function errorResult(error: unknown): CallToolResult {
 	return { isError: true, content };
 }
 
-/** Runs a tool and turns a thrown error into a tool error, so the model sees what went wrong. */
-export async function run(tool: () => Promise<CallToolResult>): Promise<CallToolResult> {
+/**
+ * Runs a tool with a context of its own, and turns a thrown error into a tool error, so the model sees what went
+ * wrong. The Twinfield client of that context collects the warnings of what Twinfield saved, e.g. that a date is in
+ * another period, and they are added to the result: the SDK returns what was saved without them. Each call has its
+ * own client, so the warnings of calls that run at the same time do not mix.
+ */
+export async function run(
+	context: ToolContext,
+	tool: (context: ToolContext) => Promise<CallToolResult>,
+): Promise<CallToolResult> {
+	const warnings: ProcessXmlMessage[] = [];
+	const callContext: ToolContext = {
+		...context,
+		twinfield: context.twinfield.withWarningHandler((messages) => warnings.push(...messages)),
+	};
+	let result: CallToolResult;
+
 	try {
-		return await tool();
+		result = await tool(callContext);
 	} catch (error) {
 		return errorResult(error);
 	}
+
+	if (warnings.length === 0) {
+		return result;
+	}
+
+	return {
+		...result,
+		content: [
+			...result.content,
+			{
+				type: 'text',
+				text: `Twinfield did this, but warned:\n${warnings.map(({ path, text }) => `warning at ${path}: ${text}`).join('\n')}\nTell the user.`,
+			},
+		],
+	};
 }

@@ -91,7 +91,8 @@ export function registerAdminTools(server: McpServer, context: ToolContext, writ
 }
 
 function registerUserTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const users = (office: string | undefined): UserResource => companyClient(context, office).users;
+	const users = (context: ToolContext, office: string | undefined): UserResource =>
+		companyClient(context, office).users;
 
 	server.registerTool(
 		'search-users',
@@ -110,8 +111,8 @@ function registerUserTools(server: McpServer, context: ToolContext, write: boole
 			annotations: readOnly,
 		},
 		({ office, pattern, withMutualCompanies, withoutAccessRules, ...page }) =>
-			run(async () => {
-				let search = users(office).search(pattern);
+			run(context, async (context) => {
+				let search = users(context, office).search(pattern);
 
 				if (withMutualCompanies) {
 					search = search.withMutualCompanies();
@@ -138,8 +139,8 @@ function registerUserTools(server: McpServer, context: ToolContext, write: boole
 			annotations: readOnly,
 		},
 		({ office, code }) =>
-			run(async () => {
-				const client = users(office);
+			run(context, async (context) => {
+				const client = users(context, office);
 				const { organisation: _organisation, ...user } =
 					code === undefined ? await client.current() : await client.get(code);
 
@@ -170,8 +171,8 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...input }) =>
-			run(async () => {
-				const { organisation: _organisation, ...user } = await users(office).create(input);
+			run(context, async (context) => {
+				const { organisation: _organisation, ...user } = await users(context, office).create(input);
 
 				return jsonResult(user);
 			}),
@@ -197,8 +198,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, name, ...changes }) =>
-			run(async () => {
-				const { organisation: _organisation, ...user } = await users(office).update(code, {
+			run(context, async (context) => {
+				const { organisation: _organisation, ...user } = await users(context, office).update(code, {
 					...changes,
 					...(name === undefined ? {} : { name }),
 				});
@@ -230,7 +231,9 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, code, reason, comment }) =>
-			run(async () => jsonResult({ code, result: await users(office).delete(code, { reason, comment }) })),
+			run(context, async (context) =>
+				jsonResult({ code, result: await users(context, office).delete(code, { reason, comment }) }),
+			),
 	);
 
 	server.registerTool(
@@ -244,8 +247,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await users(office).activate(code);
+			run(context, async (context) => {
+				await users(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -258,7 +261,8 @@ const exchangeRate = z
 	.describe('Units of this currency per unit of the base currency of the office, e.g. `1.0850`.');
 
 function registerCurrencyTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const currencies = (office: string | undefined): CurrencyResource => companyClient(context, office).currencies;
+	const currencies = (context: ToolContext, office: string | undefined): CurrencyResource =>
+		companyClient(context, office).currencies;
 
 	server.registerTool(
 		'search-currencies',
@@ -270,7 +274,7 @@ function registerCurrencyTools(server: McpServer, context: ToolContext, write: b
 			annotations: readOnly,
 		},
 		({ office, pattern, ...page }) =>
-			run(async () => jsonResult(await searchPage(currencies(office).search(pattern), page))),
+			run(context, async (context) => jsonResult(await searchPage(currencies(context, office).search(pattern), page))),
 	);
 
 	server.registerTool(
@@ -283,8 +287,8 @@ function registerCurrencyTools(server: McpServer, context: ToolContext, write: b
 			annotations: readOnly,
 		},
 		({ office, code }) =>
-			run(async () => {
-				const { company: _company, ...currency } = await currencies(office).get(code);
+			run(context, async (context) => {
+				const { company: _company, ...currency } = await currencies(context, office).get(code);
 
 				return jsonResult(currency);
 			}),
@@ -313,8 +317,8 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...input }) =>
-			run(async () => {
-				const { company: _company, ...currency } = await currencies(office).create(input);
+			run(context, async (context) => {
+				const { company: _company, ...currency } = await currencies(context, office).create(input);
 
 				return jsonResult(currency);
 			}),
@@ -340,8 +344,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () => {
-				const { company: _company, ...currency } = await currencies(office).update(code, changes);
+			run(context, async (context) => {
+				const { company: _company, ...currency } = await currencies(context, office).update(code, changes);
 
 				return jsonResult(currency);
 			}),
@@ -360,8 +364,8 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await currencies(office).delete(code);
+			run(context, async (context) => {
+				await currencies(context, office).delete(code);
 
 				return jsonResult({ code, status: 'deleted' });
 			}),
@@ -369,7 +373,8 @@ ${writeRules}`,
 }
 
 function registerPeriodWriteTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const periods = (office: string | undefined): PeriodResource => companyClient(context, office).periods;
+	const periods = (context: ToolContext, office: string | undefined): PeriodResource =>
+		companyClient(context, office).periods;
 
 	server.registerTool(
 		'get-period',
@@ -381,8 +386,8 @@ function registerPeriodWriteTools(server: McpServer, context: ToolContext, write
 			annotations: readOnly,
 		},
 		({ office, period }) =>
-			run(async () => {
-				const { company: _company, ...details } = await periods(office).get(period);
+			run(context, async (context) => {
+				const { company: _company, ...details } = await periods(context, office).get(period);
 
 				return jsonResult(details);
 			}),
@@ -408,8 +413,8 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, numberOfPeriods }) =>
-			run(async () => {
-				await periods(office).createYear(numberOfPeriods);
+			run(context, async (context) => {
+				await periods(context, office).createYear(numberOfPeriods);
 
 				return done({ numberOfPeriods });
 			}),
@@ -426,8 +431,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, period, endDate }) =>
-			run(async () => {
-				await periods(office).changeEndDate(period, endDate);
+			run(context, async (context) => {
+				await periods(context, office).changeEndDate(period, endDate);
 
 				return done({ period, endDate });
 			}),
@@ -444,8 +449,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, period, name }) =>
-			run(async () => {
-				await periods(office).changeName(period, name);
+			run(context, async (context) => {
+				await periods(context, office).changeName(period, name);
 
 				return done({ period, name });
 			}),
@@ -462,8 +467,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, period }) =>
-			run(async () => {
-				await periods(office).open(period);
+			run(context, async (context) => {
+				await periods(context, office).open(period);
 
 				return done({ period, open: true });
 			}),
@@ -480,8 +485,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, period }) =>
-			run(async () => {
-				await periods(office).close(period);
+			run(context, async (context) => {
+				await periods(context, office).close(period);
 
 				return done({ period, open: false });
 			}),
@@ -504,8 +509,8 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, newYear, newNumberOfPeriods }) =>
-			run(async () => {
-				await periods(office).resetYears(newYear, newNumberOfPeriods);
+			run(context, async (context) => {
+				await periods(context, office).resetYears(newYear, newNumberOfPeriods);
 
 				return done({ newYear, newNumberOfPeriods });
 			}),
@@ -524,8 +529,8 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, year }) =>
-			run(async () => {
-				await periods(office).deleteYear(year);
+			run(context, async (context) => {
+				await periods(context, office).deleteYear(year);
 
 				return done({ year, deleted: true });
 			}),

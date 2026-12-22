@@ -31,7 +31,7 @@ One page has at most \`limit\` events. When \`hasMore\` is true, call again with
 			annotations: readOnly,
 		},
 		({ office, since, limit, skipEventIds, allPages }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const matching = companyClient(context, office).matching;
 
 				if (allPages) {
@@ -126,7 +126,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, ...input }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).matching.match(input);
 
 				return jsonResult({ matched: true, matchCode: input.matchCode, lines: input.lines.length });
@@ -156,7 +156,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, dimensionType, dimension, matchNumber }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).matching.undo(dimensionType, dimension, matchNumber);
 
 				return jsonResult({ undone: true, dimensionType, dimension, matchNumber });

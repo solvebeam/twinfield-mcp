@@ -100,7 +100,7 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, pattern, field, vatType, modifiedSince, allOffices, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).vatCodes.search(pattern).limit(limit).offset(offset);
 
 				search = field === 'code' ? search.inCode() : field === 'name' ? search.inName() : search;
@@ -136,7 +136,9 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, code }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).vatCodes.get(code)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).vatCodes.get(code))),
+			),
 	);
 
 	server.registerTool(
@@ -156,7 +158,7 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, pattern, type, orderBy, descending, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).vatCodes.searchDetails(pattern).limit(limit).offset(offset);
 
 				if (type !== undefined) {
@@ -186,7 +188,9 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, id }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).vatCodes.getDetails(id)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).vatCodes.getDetails(id))),
+			),
 	);
 
 	server.registerTool(
@@ -212,7 +216,7 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, allOffices, year, modifiedSince, all, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const declarations = companyClient(context, office).declarations;
 				const options = { year, modifiedSince, limit, offset };
 				const list = all
@@ -231,7 +235,8 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			inputSchema: z.object({ office: officeParameter }),
 			annotations: readOnly,
 		},
-		({ office }) => run(async () => jsonResult({ count: await companyClient(context, office).declarations.count() })),
+		({ office }) =>
+			run(context, async (context) => jsonResult({ count: await companyClient(context, office).declarations.count() })),
 	);
 
 	server.registerTool(
@@ -255,7 +260,7 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, id, kind, format, messageId }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const declarations = companyClient(context, office).declarations;
 				const documents = {
 					vat: { xbrl: () => declarations.vatReturnXbrl(id, messageId), xml: () => declarations.vatReturnXml(id) },
@@ -284,7 +289,7 @@ export function registerVatTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, id, kind }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const declarations = companyClient(context, office).declarations;
 				const paymentReference =
 					kind === 'vat'
@@ -317,7 +322,9 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...vatCode }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).vatCodes.create(vatCode)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).vatCodes.create(vatCode))),
+			),
 	);
 
 	server.registerTool(
@@ -340,7 +347,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const defined = Object.fromEntries(
 					Object.entries(changes).filter(([, value]) => value !== undefined),
 				) as VatCodeChanges;
@@ -367,7 +374,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, from, percentage, name, shortName }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const vatCodes = companyClient(context, office).vatCodes;
 				const input: VatCodeInput = withNewVatPercentage(vatCodeInput(await vatCodes.get(code)), {
 					from,
@@ -393,7 +400,9 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, code }) =>
-			run(async () => jsonResult({ code, result: await companyClient(context, office).vatCodes.delete(code) })),
+			run(context, async (context) =>
+				jsonResult({ code, result: await companyClient(context, office).vatCodes.delete(code) }),
+			),
 	);
 
 	server.registerTool(
@@ -407,7 +416,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).vatCodes.activate(code);
 
 				return jsonResult({ code, status: 'active' });
@@ -437,7 +446,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, id, status, reason }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const declarations = companyClient(context, office).declarations;
 
 				if (status === 'sent') {

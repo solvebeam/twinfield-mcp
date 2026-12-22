@@ -119,7 +119,7 @@ const timeEntry = z.object({
 export function registerProjectTools(server: McpServer, context: ToolContext, write: boolean): void {
 	for (const kind of ['project', 'activity'] as const) {
 		const { plural, type, maxName, about } = what[kind];
-		const resource = (office: string | undefined): ProjectResource | ActivityResource => {
+		const resource = (context: ToolContext, office: string | undefined): ProjectResource | ActivityResource => {
 			const company = companyClient(context, office);
 
 			return kind === 'project' ? company.projects : company.activities;
@@ -143,8 +143,8 @@ export function registerProjectTools(server: McpServer, context: ToolContext, wr
 				annotations: readOnly,
 			},
 			({ office, pattern, includeHidden, ...page }) =>
-				run(async () => {
-					const search = resource(office).search(pattern);
+				run(context, async (context) => {
+					const search = resource(context, office).search(pattern);
 
 					return jsonResult(await searchPage(includeHidden ? search.includeHidden() : search, page));
 				}),
@@ -158,7 +158,8 @@ export function registerProjectTools(server: McpServer, context: ToolContext, wr
 				inputSchema: z.object({ office: officeParameter, code: z.string().min(1).describe(`Code of the ${kind}.`) }),
 				annotations: readOnly,
 			},
-			({ office, code }) => run(async () => jsonResult(withoutCompany(await resource(office).get(code)))),
+			({ office, code }) =>
+				run(context, async (context) => jsonResult(withoutCompany(await resource(context, office).get(code)))),
 		);
 
 		if (!write) {
@@ -186,7 +187,8 @@ ${writeRules}`,
 				}),
 				annotations: create,
 			},
-			({ office, ...input }) => run(async () => jsonResult(withoutCompany(await resource(office).create(input)))),
+			({ office, ...input }) =>
+				run(context, async (context) => jsonResult(withoutCompany(await resource(context, office).create(input)))),
 		);
 
 		server.registerTool(
@@ -207,7 +209,9 @@ ${writeRules}`,
 				annotations: update,
 			},
 			({ office, code, ...changes }) =>
-				run(async () => jsonResult(withoutCompany(await resource(office).update(code, changes)))),
+				run(context, async (context) =>
+					jsonResult(withoutCompany(await resource(context, office).update(code, changes))),
+				),
 		);
 
 		server.registerTool(
@@ -222,7 +226,8 @@ ${writeRules}`,
 				inputSchema: z.object({ office: officeParameter, code: z.string().min(1).describe(`Code of the ${kind}.`) }),
 				annotations: irreversible,
 			},
-			({ office, code }) => run(async () => jsonResult({ code, result: await resource(office).delete(code) })),
+			({ office, code }) =>
+				run(context, async (context) => jsonResult({ code, result: await resource(context, office).delete(code) })),
 		);
 
 		server.registerTool(
@@ -236,8 +241,8 @@ ${writeRules}`,
 				annotations: update,
 			},
 			({ office, code }) =>
-				run(async () => {
-					await resource(office).activate(code);
+				run(context, async (context) => {
+					await resource(context, office).activate(code);
 
 					return jsonResult({ code, status: 'active' });
 				}),
@@ -266,7 +271,7 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, entries }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const result = await companyClient(context, office).timeEntries.saveMany(entries as TimeEntryInput[]);
 
 				return jsonResult({
@@ -307,7 +312,8 @@ const priceInput = z.object({
 });
 
 function registerRateTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const rates = (office: string | undefined): RateResource => companyClient(context, office).rates;
+	const rates = (context: ToolContext, office: string | undefined): RateResource =>
+		companyClient(context, office).rates;
 	const about =
 		'A rate of Twinfield Time & Expenses is the cost (internal) and selling (external) price of an hour (`time`) or of a quantity such as a kilometre (`quantity`), per date range. Activities, projects and time entries refer to a rate by its code.';
 
@@ -324,8 +330,8 @@ function registerRateTools(server: McpServer, context: ToolContext, write: boole
 			annotations: readOnly,
 		},
 		({ office, pattern, type, ...page }) =>
-			run(async () => {
-				const search = rates(office).search(pattern);
+			run(context, async (context) => {
+				const search = rates(context, office).search(pattern);
 
 				return jsonResult(await searchPage(type === undefined ? search : search.rateType(type), page));
 			}),
@@ -339,7 +345,8 @@ function registerRateTools(server: McpServer, context: ToolContext, write: boole
 			inputSchema: z.object({ office: officeParameter, code: z.string().min(1).describe('Code of the rate.') }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(withoutCompany(await rates(office).get(code)))),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await rates(context, office).get(code)))),
 	);
 
 	if (!write) {
@@ -375,7 +382,8 @@ ${writeRules}`,
 			}),
 			annotations: create,
 		},
-		({ office, ...input }) => run(async () => jsonResult(withoutCompany(await rates(office).create(input)))),
+		({ office, ...input }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await rates(context, office).create(input)))),
 	);
 
 	server.registerTool(
@@ -408,7 +416,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () => jsonResult(withoutCompany(await rates(office).update(code, changes)))),
+			run(context, async (context) => jsonResult(withoutCompany(await rates(context, office).update(code, changes)))),
 	);
 
 	server.registerTool(
@@ -423,7 +431,8 @@ ${writeRules}`,
 			inputSchema: z.object({ office: officeParameter, code: z.string().min(1).describe('Code of the rate.') }),
 			annotations: irreversible,
 		},
-		({ office, code }) => run(async () => jsonResult({ code, result: await rates(office).delete(code) })),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult({ code, result: await rates(context, office).delete(code) })),
 	);
 
 	server.registerTool(
@@ -437,8 +446,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await rates(office).activate(code);
+			run(context, async (context) => {
+				await rates(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),

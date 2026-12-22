@@ -74,7 +74,7 @@ export function registerBankingTools(server: McpServer, context: ToolContext, wr
 			annotations: readOnly,
 		},
 		({ office, from, to, includePosted }) =>
-			run(async () =>
+			run(context, async (context) =>
 				statementsResult(
 					await companyClient(context, office).electronicBankStatements.list(from, to, { includePosted }),
 				),
@@ -96,7 +96,7 @@ export function registerBankingTools(server: McpServer, context: ToolContext, wr
 			annotations: readOnly,
 		},
 		({ office, from, to, includePosted }) =>
-			run(async () =>
+			run(context, async (context) =>
 				statementsResult(
 					await companyClient(context, office).electronicBankStatements.listByCreationDate(
 						{ from, to },
@@ -129,7 +129,7 @@ export function registerBankingTools(server: McpServer, context: ToolContext, wr
 			annotations: readOnly,
 		},
 		({ office, allCompanies, pattern, expiresFrom, expiresTo, orderBy, ascending, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).bankFeeds.psd2().limit(limit).offset(offset);
 
 				if (allCompanies) {
@@ -164,7 +164,7 @@ export function registerBankingTools(server: McpServer, context: ToolContext, wr
 				annotations: readOnly,
 			},
 			({ office, pattern, limit, offset }) =>
-				run(async () => {
+				run(context, async (context) => {
 					const client = companyClient(context, office);
 					const search = kind === 'bank' ? client.bankBooks.search(pattern) : client.cashBooks.search(pattern);
 					const page = await search.limit(limit).offset(offset).get();
@@ -191,7 +191,7 @@ export function registerBankingTools(server: McpServer, context: ToolContext, wr
 				annotations: readOnly,
 			},
 			({ office, code }) =>
-				run(async () => {
+				run(context, async (context) => {
 					const client = companyClient(context, office);
 					const { company: _company, ...book } =
 						kind === 'bank' ? await client.bankBooks.get(code) : await client.cashBooks.get(code);
@@ -275,7 +275,7 @@ A statement can't be changed or deleted after it is imported. ${irreversibleRule
 			annotations: irreversible,
 		},
 		({ office, importDuplicate, statements }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const results = await companyClient(context, office).electronicBankStatements.createMany(statements, {
 					importDuplicate,
 				});
@@ -306,7 +306,7 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...input }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const { company: _company, ...book } = await companyClient(context, office).bankBooks.create(input);
 
 				return jsonResult(book);
@@ -327,7 +327,7 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...input }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const { company: _company, ...book } = await companyClient(context, office).cashBooks.create(input);
 
 				return jsonResult(book);
@@ -358,7 +358,7 @@ ${writeRules}`,
 				annotations: update,
 			},
 			({ office, code, ...changes }) =>
-				run(async () => {
+				run(context, async (context) => {
 					const client = companyClient(context, office);
 					const { company: _company, ...book } =
 						kind === 'bank'
@@ -395,7 +395,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, code, bankAccount, replace }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const bankBooks = companyClient(context, office).bankBooks;
 
 				if (replace) {

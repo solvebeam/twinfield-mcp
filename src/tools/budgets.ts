@@ -125,7 +125,7 @@ export function registerBudgetTools(server: McpServer, context: ToolContext, wri
 			annotations: readOnly,
 		},
 		({ office, pattern, field, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).budgets.search(pattern).limit(limit).offset(offset);
 
 				search = field === 'code' ? search.inCode() : field === 'name' ? search.inName() : search;
@@ -201,7 +201,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		(input) =>
-			run(async () => {
+			run(context, async (context) => {
 				const range = (from: string | undefined, to: string | undefined): CodeRange | undefined =>
 					from === undefined && to === undefined ? undefined : { from: from ?? to ?? '', to: to ?? from ?? '' };
 				const options: BudgetTotalsOptions = {
@@ -237,7 +237,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, pattern, withBalances, modifiedSince, orderBy, descending, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const budgets = companyClient(context, office).budgets;
 
 				if (withBalances) {
@@ -274,7 +274,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, id }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).budgets.get(id)))),
+			run(context, async (context) => jsonResult(withoutCompany(await companyClient(context, office).budgets.get(id)))),
 	);
 
 	server.registerTool(
@@ -290,7 +290,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, year, includeSystemPeriods }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const periods = await companyClient(context, office).budgets.periods(year, { includeSystemPeriods });
 
 				return jsonResult({
@@ -320,7 +320,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		(input) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, input.office)
 					.budgets.lines(input.budgetId, input.year)
 					.limit(input.limit)
@@ -359,7 +359,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, budgetId, year, limit, offset, ...accountValues }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const page = await companyClient(context, office)
 					.budgets.accountLines(budgetId, year, budgetAccount(accountValues))
 					.limit(limit)
@@ -379,7 +379,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, budgetId, period, ...accountValues }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					line(
 						await companyClient(context, office).budgets.line(budgetId, { period, ...budgetAccount(accountValues) }),
@@ -397,7 +397,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, budgetId, year, fileType }) =>
-			run(async () =>
+			run(context, async (context) =>
 				fileResult(await companyClient(context, office).budgets.export(budgetId, year, fileType), fileType),
 			),
 	);
@@ -411,7 +411,9 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, fileType }) =>
-			run(async () => fileResult(await companyClient(context, office).budgets.importTemplate(fileType), fileType)),
+			run(context, async (context) =>
+				fileResult(await companyClient(context, office).budgets.importTemplate(fileType), fileType),
+			),
 	);
 
 	server.registerTool(
@@ -429,7 +431,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, pattern, withDistribution, modifiedSince, orderBy, descending, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).spreadingTemplates.search(pattern).limit(limit).offset(offset);
 
 				search = withDistribution ? search.withDistribution() : search;
@@ -458,7 +460,9 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office, id }) =>
-			run(async () => jsonResult(template(await companyClient(context, office).spreadingTemplates.get(id)))),
+			run(context, async (context) =>
+				jsonResult(template(await companyClient(context, office).spreadingTemplates.get(id))),
+			),
 	);
 
 	server.registerTool(
@@ -470,7 +474,7 @@ Narrow it down with periods and code ranges for large companies. A code range ha
 			annotations: readOnly,
 		},
 		({ office }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult({ distribution: await companyClient(context, office).spreadingTemplates.defaultDistribution() }),
 			),
 	);
@@ -496,7 +500,9 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...budget }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).budgets.create(budget)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).budgets.create(budget))),
+			),
 	);
 
 	server.registerTool(
@@ -516,7 +522,9 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, id, ...changes }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).budgets.update(id, changes)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).budgets.update(id, changes))),
+			),
 	);
 
 	server.registerTool(
@@ -532,7 +540,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, id }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).budgets.delete(id);
 
 				return jsonResult({ id, deleted: true });
@@ -555,7 +563,7 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, budgetId, period, debit, credit, ...accountValues }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const budgets = companyClient(context, office).budgets;
 				const key = { period, ...budgetAccount(accountValues) };
 
@@ -576,7 +584,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, budgetId, period, debit, credit, ...accountValues }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const budgets = companyClient(context, office).budgets;
 				const key = { period, ...budgetAccount(accountValues) };
 
@@ -613,7 +621,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, budgetId, scope, year, period, unitOfMeasure, generalLedgerAccountId, costCenterId, projectId }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const budgets = companyClient(context, office).budgets;
 				const accountOf = (): BudgetAccount => {
 					if (generalLedgerAccountId === undefined) {
@@ -662,7 +670,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, budgetId, year, targetYear, multiplier }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).budgets.copyLines(budgetId, year, targetYear, multiplier);
 
 				return jsonResult({ budgetId, year, targetYear, multiplier, copied: true });
@@ -692,7 +700,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, budgetId, year, amount, spreadFor, spreadingTemplate, ...accountValues }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).budgets.spread(budgetId, year, budgetAccount(accountValues), amount, {
 					spreadFor,
 					spreadingTemplate,
@@ -730,7 +738,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, fileType, contents, contentsBase64 }) =>
-			run(async () => {
+			run(context, async (context) => {
 				if ((contents === undefined) === (contentsBase64 === undefined)) {
 					throw new TypeError('Give either contents or contentsBase64.');
 				}
@@ -759,7 +767,7 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, code, name, distribution }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(template(await companyClient(context, office).spreadingTemplates.create(code, name, distribution))),
 			),
 	);
@@ -780,7 +788,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, id, name, distribution }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(template(await companyClient(context, office).spreadingTemplates.update(id, name, distribution))),
 			),
 	);
@@ -798,7 +806,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, id }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).spreadingTemplates.delete(id);
 
 				return jsonResult({ id, deleted: true });

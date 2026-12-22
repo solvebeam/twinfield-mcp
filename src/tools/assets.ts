@@ -152,7 +152,7 @@ export function registerAssetTools(server: McpServer, context: ToolContext, writ
 }
 
 function registerClassicFixedAssetTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const assets = (office: string | undefined): ClassicFixedAssetResource =>
+	const assets = (context: ToolContext, office: string | undefined): ClassicFixedAssetResource =>
 		companyClient(context, office).classicFixedAssets;
 	const code = z.string().min(1).describe('Fixed asset code, e.g. `60010`.');
 
@@ -172,8 +172,8 @@ function registerClassicFixedAssetTools(server: McpServer, context: ToolContext,
 			annotations: readOnly,
 		},
 		({ office, pattern, group, modifiedSince, ...page }) =>
-			run(async () => {
-				let search = assets(office).search(pattern);
+			run(context, async (context) => {
+				let search = assets(context, office).search(pattern);
 
 				if (group !== undefined) {
 					search = search.group(group);
@@ -196,7 +196,8 @@ function registerClassicFixedAssetTools(server: McpServer, context: ToolContext,
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(withoutCompany(await assets(office).get(code)))),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await assets(context, office).get(code)))),
 	);
 
 	if (!write) {
@@ -219,8 +220,10 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...asset }) =>
-			run(async () =>
-				jsonResult(withoutCompany(await assets(office).create({ ...asset, freeTexts: freeTexts(asset.freeTexts) }))),
+			run(context, async (context) =>
+				jsonResult(
+					withoutCompany(await assets(context, office).create({ ...asset, freeTexts: freeTexts(asset.freeTexts) })),
+				),
 			),
 	);
 
@@ -240,10 +243,13 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					withoutCompany(
-						await assets(office).update(code, definedOnly({ ...changes, freeTexts: freeTexts(changes.freeTexts) })),
+						await assets(context, office).update(
+							code,
+							definedOnly({ ...changes, freeTexts: freeTexts(changes.freeTexts) }),
+						),
 					),
 				),
 			),
@@ -261,7 +267,8 @@ ${irreversibleRules}`,
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: irreversible,
 		},
-		({ office, code }) => run(async () => jsonResult({ code, result: await assets(office).delete(code) })),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult({ code, result: await assets(context, office).delete(code) })),
 	);
 
 	server.registerTool(
@@ -275,8 +282,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await assets(office).activate(code);
+			run(context, async (context) => {
+				await assets(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -284,7 +291,7 @@ ${writeRules}`,
 }
 
 function registerAssetMethodTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const methods = (office: string | undefined): AssetMethodResource =>
+	const methods = (context: ToolContext, office: string | undefined): AssetMethodResource =>
 		companyClient(context, office).classicAssetMethods;
 	const code = z.string().min(1).describe('Asset method code, e.g. `5YLIN`.');
 
@@ -297,7 +304,7 @@ function registerAssetMethodTools(server: McpServer, context: ToolContext, write
 			annotations: readOnly,
 		},
 		({ office, pattern, ...page }) =>
-			run(async () => jsonResult(await searchPage(methods(office).search(pattern), page))),
+			run(context, async (context) => jsonResult(await searchPage(methods(context, office).search(pattern), page))),
 	);
 
 	server.registerTool(
@@ -309,7 +316,8 @@ function registerAssetMethodTools(server: McpServer, context: ToolContext, write
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(withoutCompany(await methods(office).get(code)))),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await methods(context, office).get(code)))),
 	);
 
 	if (!write) {
@@ -326,7 +334,8 @@ ${writeRules}`,
 			inputSchema: z.object({ office: officeParameter, code, name: z.string().min(1), ...assetMethodFields }),
 			annotations: create,
 		},
-		({ office, ...method }) => run(async () => jsonResult(withoutCompany(await methods(office).create(method)))),
+		({ office, ...method }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await methods(context, office).create(method)))),
 	);
 
 	server.registerTool(
@@ -345,7 +354,9 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () => jsonResult(withoutCompany(await methods(office).update(code, definedOnly(changes))))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await methods(context, office).update(code, definedOnly(changes)))),
+			),
 	);
 
 	server.registerTool(
@@ -360,7 +371,8 @@ ${irreversibleRules}`,
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: irreversible,
 		},
-		({ office, code }) => run(async () => jsonResult({ code, result: await methods(office).delete(code) })),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult({ code, result: await methods(context, office).delete(code) })),
 	);
 
 	server.registerTool(
@@ -374,8 +386,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await methods(office).activate(code);
+			run(context, async (context) => {
+				await methods(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -383,7 +395,8 @@ ${writeRules}`,
 }
 
 function registerFixedAssetTools(server: McpServer, context: ToolContext): void {
-	const fixedAssets = (office: string | undefined): FixedAssetResource => companyClient(context, office).fixedAssets;
+	const fixedAssets = (context: ToolContext, office: string | undefined): FixedAssetResource =>
+		companyClient(context, office).fixedAssets;
 	const guid = (what: string): z.ZodString => z.string().min(1).describe(`GUID of the ${what}.`);
 	const dateOrOpen = date.optional();
 
@@ -416,8 +429,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			annotations: readOnly,
 		},
 		(input) =>
-			run(async () => {
-				let search = fixedAssets(input.office).search(input.pattern).limit(input.limit).offset(input.offset);
+			run(context, async (context) => {
+				let search = fixedAssets(context, input.office).search(input.pattern).limit(input.limit).offset(input.offset);
 
 				if (input.status !== undefined) {
 					search = search.status(input.status);
@@ -486,8 +499,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			annotations: readOnly,
 		},
 		({ office, id, actions }) =>
-			run(async () => {
-				const resource = fixedAssets(office);
+			run(context, async (context) => {
+				const resource = fixedAssets(context, office);
 				const asset = withoutCompany(await resource.get(id));
 
 				return jsonResult(actions ? { ...asset, actions: await resource.actions(id) } : asset);
@@ -509,8 +522,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			annotations: readOnly,
 		},
 		({ office, pattern, orderBy, ascending, limit, offset }) =>
-			run(async () => {
-				let search = fixedAssets(office).classes(pattern).limit(limit).offset(offset);
+			run(context, async (context) => {
+				let search = fixedAssets(context, office).classes(pattern).limit(limit).offset(offset);
 
 				if (orderBy !== undefined) {
 					search = search.orderBy(orderBy, ascending);
@@ -530,7 +543,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			inputSchema: z.object({ office: officeParameter, id: guid('class') }),
 			annotations: readOnly,
 		},
-		({ office, id }) => run(async () => jsonResult(withoutCompany(await fixedAssets(office).getClass(id)))),
+		({ office, id }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await fixedAssets(context, office).getClass(id)))),
 	);
 
 	server.registerTool(
@@ -542,8 +556,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			annotations: readOnly,
 		},
 		({ office, limit, offset }) =>
-			run(async () => {
-				const page = await fixedAssets(office).groups().limit(limit).offset(offset).get();
+			run(context, async (context) => {
+				const page = await fixedAssets(context, office).groups().limit(limit).offset(offset).get();
 
 				return jsonResult({ ...page, items: page.items.map(withoutCompany) });
 			}),
@@ -557,7 +571,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			inputSchema: z.object({ office: officeParameter, id: guid('group') }),
 			annotations: readOnly,
 		},
-		({ office, id }) => run(async () => jsonResult(withoutCompany(await fixedAssets(office).getGroup(id)))),
+		({ office, id }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await fixedAssets(context, office).getGroup(id)))),
 	);
 
 	server.registerTool(
@@ -578,7 +593,9 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			annotations: readOnly,
 		},
 		({ office, ...request }) =>
-			run(async () => jsonResult({ reportId: await fixedAssets(office).queueReconciliationReport(request) })),
+			run(context, async (context) =>
+				jsonResult({ reportId: await fixedAssets(context, office).queueReconciliationReport(request) }),
+			),
 	);
 
 	server.registerTool(
@@ -590,8 +607,8 @@ function registerFixedAssetTools(server: McpServer, context: ToolContext): void 
 			annotations: readOnly,
 		},
 		({ office, reportId }) =>
-			run(async () => {
-				const resource = fixedAssets(office);
+			run(context, async (context) => {
+				const resource = fixedAssets(context, office);
 
 				if (!(await resource.isReconciliationReportReady(reportId))) {
 					return jsonResult({ reportId, ready: false });
