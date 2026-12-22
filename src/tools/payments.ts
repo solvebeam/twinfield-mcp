@@ -51,7 +51,7 @@ ${steps}`,
 			annotations: readOnly,
 		},
 		({ office }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult({ runs: (await companyClient(context, office).payAndCollect.list()).map(withoutCompany) }),
 			),
 	);
@@ -70,7 +70,9 @@ ${steps}`,
 			annotations: readOnly,
 		},
 		({ office, payType, id }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).payAndCollect.get(payType, id)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).payAndCollect.get(payType, id))),
+			),
 	);
 
 	if (!write) {
@@ -129,7 +131,7 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, async, ...input }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const payAndCollect = companyClient(context, office).payAndCollect;
 
 				if (async) {
@@ -179,7 +181,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, payType, id, version, summaries }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const payAndCollect = companyClient(context, office).payAndCollect;
 				const payRun = await payAndCollect.get(payType, id);
 
@@ -202,7 +204,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, ...key }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const client = companyClient(context, office);
 
 				return versionResult(await client.payAndCollect.authorise(await runKey(client, key)));
@@ -224,7 +226,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, async, ...key }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const client = companyClient(context, office);
 				const payRun = await runKey(client, key);
 
@@ -255,7 +257,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, exportSettings, ...key }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const client = companyClient(context, office);
 				const payRun = await runKey(client, key);
 				const { files, version } = await client.payAndCollect.createFiles(payRun, undefined, exportSettings);
@@ -280,7 +282,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, ...key }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const client = companyClient(context, office);
 
 				return jsonResult({ finished: true, messages: await client.payAndCollect.finish(await runKey(client, key)) });

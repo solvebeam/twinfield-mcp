@@ -14,7 +14,7 @@ export function registerOrganisationTools(server: McpServer, context: ToolContex
 			annotations: readOnly,
 		},
 		() =>
-			run(async () => {
+			run(context, async (context) => {
 				const { userCode, organisation, clusterUrl } = await context.twinfield.session();
 
 				return jsonResult({ userCode, organisation, clusterUrl, defaultOffice: context.defaultOffice ?? null });
@@ -36,7 +36,7 @@ export function registerOrganisationTools(server: McpServer, context: ToolContex
 			annotations: readOnly,
 		},
 		({ pattern }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const offices = await context.twinfield.offices.search(pattern).toArray();
 
 				return jsonResult({
@@ -64,7 +64,7 @@ export function registerOrganisationTools(server: McpServer, context: ToolContex
 			annotations: readOnly,
 		},
 		({ code }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const { organisation: _organisation, ...office } = await context.twinfield.offices.get(code);
 
 				return jsonResult(office);

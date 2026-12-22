@@ -51,6 +51,45 @@ describe('write tools', () => {
 	});
 });
 
+const journalSaveWithWarning = journalSave.replace(
+	'&lt;date&gt;',
+	'&lt;date msgtype="warning" msg="The date is in another period."&gt;',
+);
+
+const journal = {
+	dayBook: 'MEMO',
+	date: '2026-11-30',
+	lines: [
+		{ debitCredit: 'debit', dim1: '4008', value: '435.55' },
+		{ debitCredit: 'credit', dim1: '4500', value: '435.55' },
+	],
+};
+
+const allText = (result: { content: { type: string; text?: string }[] }) =>
+	result.content.map((block) => block.text ?? '').join('\n');
+
+describe('warnings of what Twinfield saved', () => {
+	it('are passed on with the result', async () => {
+		const { call } = await write(journalSaveWithWarning);
+		const result = await call('create-journal-transaction', journal);
+
+		expect(result.isError, text(result)).toBeUndefined();
+		expect(result.structuredContent).toMatchObject({ number: 202600004 });
+		expect(allText(result)).toContain('warning at transaction/header/date: The date is in another period.');
+	});
+
+	it('stay with their own call when calls run at the same time', async () => {
+		const { call } = await write(journalSaveWithWarning, journalSave);
+		const results = await Promise.all([
+			call('create-journal-transaction', journal),
+			call('create-journal-transaction', journal),
+		]);
+		const warned = results.filter((result) => allText(result).includes('The date is in another period.'));
+
+		expect(warned).toHaveLength(1);
+	});
+});
+
 describe('transactions', () => {
 	it('books a purchase invoice as provisional, with the total calculated', async () => {
 		const { call, requests } = await write(purchaseSave);

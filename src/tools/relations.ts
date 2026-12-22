@@ -310,7 +310,7 @@ interface RelationKind<TInput extends RelationInput, TChanges> {
 	readonly type: 'DEB' | 'CRD';
 	readonly fields: typeof customerFields | typeof supplierFields;
 	readonly about: string;
-	resource(office: string | undefined): Relations<TInput, TChanges>;
+	resource(context: ToolContext, office: string | undefined): Relations<TInput, TChanges>;
 }
 
 type AddressValues = z.infer<typeof address>;
@@ -376,6 +376,7 @@ const restOffset = z.number().int().min(0).optional().describe('Items to skip, f
 
 function registerKind<TInput extends RelationInput, TChanges>(
 	server: McpServer,
+	context: ToolContext,
 	write: boolean,
 	options: RelationKind<TInput, TChanges>,
 ): void {
@@ -412,14 +413,14 @@ function registerKind<TInput extends RelationInput, TChanges>(
 			annotations: readOnly,
 		},
 		({ office, pattern, in: field, group, includeHidden, modifiedSince, allOffices, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				if (allOffices && field === 'bankAccount') {
 					throw new TypeError(
 						'Twinfield cannot search on bank account in all offices: give an office, or search on another field.',
 					);
 				}
 
-				let search = resource(office).search(pattern).limit(limit).offset(offset);
+				let search = resource(context, office).search(pattern).limit(limit).offset(offset);
 
 				search =
 					field === 'code'
@@ -468,7 +469,7 @@ function registerKind<TInput extends RelationInput, TChanges>(
 			inputSchema: z.object({ office: officeParameter, code: codeParameter }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(await resource(office).get(code))),
+		({ office, code }) => run(context, async (context) => jsonResult(await resource(context, office).get(code))),
 	);
 
 	server.registerTool(
@@ -485,8 +486,8 @@ function registerKind<TInput extends RelationInput, TChanges>(
 			annotations: readOnly,
 		},
 		({ office, since, limit, offset }) =>
-			run(async () => {
-				let search = resource(office).changes(since);
+			run(context, async (context) => {
+				let search = resource(context, office).changes(since);
 
 				if (limit !== undefined) {
 					search = search.limit(limit);
@@ -533,9 +534,9 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, addresses, ...values }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
-					await resource(office).create({
+					await resource(context, office).create({
 						...values,
 						addresses: addresses === undefined ? undefined : addressesInput(addresses, values.name),
 					} as TInput),
@@ -562,8 +563,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, address, addresses, ...changes }) =>
-			run(async () => {
-				const client = resource(office);
+			run(context, async (context) => {
+				const client = resource(context, office);
 
 				if (address !== undefined && addresses !== undefined) {
 					throw new TypeError('Give `address` or `addresses`, not both.');
@@ -605,7 +606,8 @@ ${irreversibleRules}`,
 			inputSchema: z.object({ office: officeParameter, code: codeParameter }),
 			annotations: irreversible,
 		},
-		({ office, code }) => run(async () => jsonResult({ code, result: await resource(office).delete(code) })),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult({ code, result: await resource(context, office).delete(code) })),
 	);
 
 	server.registerTool(
@@ -619,8 +621,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await resource(office).activate(code);
+			run(context, async (context) => {
+				await resource(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -628,22 +630,22 @@ ${writeRules}`,
 }
 
 export function registerRelationTools(server: McpServer, context: ToolContext, write: boolean): void {
-	registerKind<CustomerInput, CustomerChanges>(server, write, {
+	registerKind<CustomerInput, CustomerChanges>(server, context, write, {
 		kind: 'customer',
 		plural: 'customers',
 		type: 'DEB',
 		fields: customerFields,
 		about: 'payment term, direct debit, e-invoicing, credit management',
-		resource: (office) => companyClient(context, office).customers,
+		resource: (context, office) => companyClient(context, office).customers,
 	});
 
-	registerKind<SupplierInput, SupplierChanges>(server, write, {
+	registerKind<SupplierInput, SupplierChanges>(server, context, write, {
 		kind: 'supplier',
 		plural: 'suppliers',
 		type: 'CRD',
 		fields: supplierFields,
 		about: 'payment term, how Twinfield pays the supplier',
-		resource: (office) => companyClient(context, office).suppliers,
+		resource: (context, office) => companyClient(context, office).suppliers,
 	});
 
 	server.registerTool(
@@ -660,7 +662,7 @@ export function registerRelationTools(server: McpServer, context: ToolContext, w
 			annotations: readOnly,
 		},
 		({ office, since, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).postingRules.modifiedSince(since);
 
 				if (limit !== undefined) {

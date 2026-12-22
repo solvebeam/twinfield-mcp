@@ -86,7 +86,7 @@ export function registerRawTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, service, type, fields, resultType }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const result = await companyClient(context, office).query(
 					service,
 					{ type, fields: fields === undefined ? undefined : toFields(fields) },
@@ -123,7 +123,7 @@ Only GET: the server is read-only, so other methods are not available.`,
 			annotations: write ? irreversible : readOnly,
 		},
 		({ office, method, path, query, body }) =>
-			run(async () => {
+			run(context, async (context) => {
 				if (method !== 'GET' && !write) {
 					throw new Error('The server is read-only: only GET requests are allowed.');
 				}
@@ -177,7 +177,7 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, xml }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const result = await client(context, office).processXml(xml);
 
 				return textResult(result.xml);
@@ -197,7 +197,7 @@ ${writeRules}`,
 			annotations: irreversible,
 		},
 		({ office, service, type, fields }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).process(service, {
 					type,
 					fields: fields === undefined ? undefined : toFields(fields),

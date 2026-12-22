@@ -18,7 +18,7 @@ export function registerPeriodTools(server: McpServer, context: ToolContext): vo
 			annotations: readOnly,
 		},
 		({ office, year }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const periods = companyClient(context, office).periods;
 
 				if (year === undefined) {

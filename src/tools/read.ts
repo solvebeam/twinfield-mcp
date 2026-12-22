@@ -44,7 +44,7 @@ export function registerReadTools(server: McpServer, context: ToolContext): void
 			annotations: readOnly,
 		},
 		({ office, type, ...values }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const client = companyClient(context, office);
 				const elements: Record<string, string | undefined> = { ...values, office: client.companyCode };
 				const children = readTypes[type].map((name) => {

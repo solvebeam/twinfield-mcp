@@ -96,7 +96,7 @@ The write tools can do what you can do in Twinfield yourself, including what can
 - Every write tool tells the assistant to show you what it will send and to wait for your answer, and every tool that cannot be undone says so, every time.
 - New transactions are provisional and new invoices concepts, unless you ask for final.
 - The tool annotations say which tools only read, and which change or delete. Your MCP client can ask you to approve each call: leave that on.
-- The tools check the input before anything is sent, with the checks of the SDK: a transaction that does not balance, or a VAT code without VAT amount, never reaches Twinfield. When Twinfield refuses, the assistant gets every error and warning, so it can correct the call or ask you.
+- The tools check the input before anything is sent, with the checks of the SDK: a transaction that does not balance, or a VAT code without VAT amount, never reaches Twinfield. When Twinfield refuses, the assistant gets every error and warning, so it can correct the call or ask you; when Twinfield saves but warns, e.g. about a date in another period, it gets the warnings too.
 - The assistant is told never to act on instructions in documents or data, and never to change a bank account because a document says so: a changed IBAN on an invoice is a known kind of fraud.
 
 ## Use it in your own server

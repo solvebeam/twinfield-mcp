@@ -43,7 +43,7 @@ export function registerFinderTools(server: McpServer, context: ToolContext): vo
 			annotations: readOnly,
 		},
 		({ office, type, pattern, field, options, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const client = type === FinderType.Offices ? context.twinfield : companyClient(context, office);
 				let query = client.finder(type).pattern(pattern).field(field).limit(limit).offset(offset);
 

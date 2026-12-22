@@ -276,7 +276,7 @@ function registerReadTools(server: McpServer, context: ToolContext): void {
 			annotations: readOnly,
 		},
 		({ office, kind, dayBook, number }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					withoutCompany((await resource(companyClient(context, office), kind).get(dayBook, number)) as object),
 				),
@@ -308,7 +308,7 @@ function registerReadTools(server: McpServer, context: ToolContext): void {
 			annotations: readOnly,
 		},
 		({ office, customer, supplier, account, pattern, value, openValue, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				if (customer !== undefined && supplier !== undefined) {
 					throw new TypeError('Give a customer or a supplier, not both.');
 				}
@@ -360,7 +360,7 @@ function registerReadTools(server: McpServer, context: ToolContext): void {
 			annotations: readOnly,
 		},
 		({ office, dayBook, number }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(stripReferences(await companyClient(context, office).reversalTransactions.get(dayBook, number))),
 			),
 	);
@@ -379,7 +379,7 @@ function registerReadTools(server: McpServer, context: ToolContext): void {
 			annotations: readOnly,
 		},
 		({ office, dayBook, number }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(stripReferences(await companyClient(context, office).spreadTransactions.get(dayBook, number))),
 			),
 	);
@@ -399,7 +399,7 @@ function registerReadTools(server: McpServer, context: ToolContext): void {
 			annotations: readOnly,
 		},
 		({ office, ...filter }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const deleted = await companyClient(context, office).deletedTransactions.list(filter);
 
 				return jsonResult({ transactions: deleted.map(withoutCompany) });
@@ -440,7 +440,7 @@ ${saveRules}`,
 				annotations: irreversible,
 			},
 			({ office, ignoreWarnings, ...input }: { office?: string | undefined; ignoreWarnings: boolean } & object) =>
-				run(async () => {
+				run(context, async (context) => {
 					const company = companyClient(context, office);
 					const values = { ...input, ...warnings(ignoreWarnings, kind) };
 
@@ -499,7 +499,7 @@ ${saveRules}`,
 			annotations: irreversible,
 		},
 		({ office, kind, dayBook, number, ignoreWarnings, final, ...changes }) =>
-			run(async () => {
+			run(context, async (context) => {
 				for (const [field, value] of Object.entries(changes)) {
 					const allowed = fieldKinds[field];
 
@@ -538,7 +538,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, kind, dayBook, number }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await resource(companyClient(context, office), kind).post(dayBook, number);
 
 				return jsonResult({ dayBook, number, status: 'final' });
@@ -564,7 +564,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, kind, dayBook, number, reason }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await resource(companyClient(context, office), kind).delete(dayBook, number, reason);
 
 				return jsonResult({ dayBook, number, deleted: true });
@@ -590,7 +590,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, kind, dayBook, number, include }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const company = companyClient(context, office);
 
 				if (kind === 'sales') {
@@ -626,7 +626,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, dayBook, number }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					withoutCompany(await companyClient(context, office).reversalTransactions.postFinal(dayBook, number)),
 				),
@@ -644,7 +644,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, dayBook, number }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					stripReferences(await companyClient(context, office).reversalTransactions.postProvisional(dayBook, number)),
 				),
@@ -662,7 +662,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, dayBook, number }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).reversalTransactions.undo(dayBook, number);
 
 				return jsonResult({ dayBook, number, reversal: null });
@@ -706,7 +706,7 @@ ${writeRules}${status === 'final' ? `\n\n${irreversibleRules}` : ''}`,
 				annotations,
 			},
 			({ office, dayBook, number, intermediateAccount, startPeriod, endPeriod, lines }) =>
-				run(async () => {
+				run(context, async (context) => {
 					let settings: Parameters<Twinfield['spreadTransactions']['postFinal']>[2];
 
 					if (lines !== undefined) {
@@ -747,7 +747,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, dayBook, number }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).spreadTransactions.undo(dayBook, number);
 
 				return jsonResult({ dayBook, number, spread: null });
@@ -772,7 +772,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, dayBook, number, line, value }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).transactionBlockedValues.register(dayBook, number, line, value);
 
 				return jsonResult({ dayBook, number, line, blockedValue: value });
@@ -790,7 +790,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, dayBook, number, line }) =>
-			run(async () => {
+			run(context, async (context) => {
 				await companyClient(context, office).transactionBlockedValues.unregister(dayBook, number, line);
 
 				return jsonResult({ dayBook, number, line, blockedValue: null });

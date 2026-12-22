@@ -250,7 +250,8 @@ export function registerInvoiceTools(server: McpServer, context: ToolContext, wr
 }
 
 function registerSalesInvoiceTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const invoices = (office: string | undefined): SalesInvoiceResource => companyClient(context, office).salesInvoices;
+	const invoices = (context: ToolContext, office: string | undefined): SalesInvoiceResource =>
+		companyClient(context, office).salesInvoices;
 
 	server.registerTool(
 		'list-invoice-types',
@@ -267,7 +268,9 @@ function registerSalesInvoiceTools(server: McpServer, context: ToolContext, writ
 			annotations: readOnly,
 		},
 		({ office, pattern, limit, offset }) =>
-			run(async () => jsonResult(page(await invoices(office).invoiceTypes(pattern).limit(limit).offset(offset).get()))),
+			run(context, async (context) =>
+				jsonResult(page(await invoices(context, office).invoiceTypes(pattern).limit(limit).offset(offset).get())),
+			),
 	);
 
 	server.registerTool(
@@ -280,7 +283,9 @@ function registerSalesInvoiceTools(server: McpServer, context: ToolContext, writ
 			annotations: readOnly,
 		},
 		({ office, invoiceType, invoiceNumber }) =>
-			run(async () => jsonResult(withoutCompany(await invoices(office).get(invoiceType, invoiceNumber)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await invoices(context, office).get(invoiceType, invoiceNumber))),
+			),
 	);
 
 	server.registerTool(
@@ -293,8 +298,8 @@ function registerSalesInvoiceTools(server: McpServer, context: ToolContext, writ
 			annotations: readOnly,
 		},
 		({ office, invoiceType, invoiceNumber }) =>
-			run(async () => {
-				const resource = invoices(office);
+			run(context, async (context) => {
+				const resource = invoices(context, office);
 				const invoice = await resource.get(invoiceType, invoiceNumber);
 
 				return jsonResult(withoutCompany(await resource.salesTransaction(invoice)));
@@ -310,7 +315,8 @@ function registerSalesInvoiceTools(server: McpServer, context: ToolContext, writ
 			inputSchema: z.object({ office: officeParameter, ...newInvoice }),
 			annotations: readOnly,
 		},
-		({ office, ...input }) => run(async () => jsonResult(await invoices(office).calculate(input))),
+		({ office, ...input }) =>
+			run(context, async (context) => jsonResult(await invoices(context, office).calculate(input))),
 	);
 
 	if (!write) {
@@ -333,8 +339,8 @@ With \`status: final\`: ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, ignoreWarnings, ...input }) =>
-			run(async () =>
-				jsonResult(withoutCompany(await invoices(office).create({ ...input, ...warnings(ignoreWarnings) }))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await invoices(context, office).create({ ...input, ...warnings(ignoreWarnings) }))),
 			),
 	);
 
@@ -357,10 +363,10 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, invoiceType, invoiceNumber, ignoreWarnings, ...changes }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					withoutCompany(
-						await invoices(office).update(invoiceType, invoiceNumber, {
+						await invoices(context, office).update(invoiceType, invoiceNumber, {
 							...(definedOnly(changes) as SalesInvoiceChanges),
 							...warnings(ignoreWarnings),
 						}),
@@ -382,8 +388,8 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, invoiceType, invoiceNumber, ignoreWarnings }) =>
-			run(async () => {
-				const resource = invoices(office);
+			run(context, async (context) => {
+				const resource = invoices(context, office);
 
 				if (!ignoreWarnings) {
 					return jsonResult(withoutCompany(await resource.finalize(invoiceType, invoiceNumber)));
@@ -399,7 +405,8 @@ ${irreversibleRules}`,
 }
 
 function registerArticleTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const articles = (office: string | undefined): ArticleResource => companyClient(context, office).articles;
+	const articles = (context: ToolContext, office: string | undefined): ArticleResource =>
+		companyClient(context, office).articles;
 	const code = z.string().min(1).max(16).describe('Article code, e.g. `BIKE`.');
 
 	server.registerTool(
@@ -423,8 +430,8 @@ function registerArticleTools(server: McpServer, context: ToolContext, write: bo
 			annotations: readOnly,
 		},
 		({ office, pattern, field, vat, limit, offset }) =>
-			run(async () => {
-				let search = articles(office).search(pattern).limit(limit).offset(offset);
+			run(context, async (context) => {
+				let search = articles(context, office).search(pattern).limit(limit).offset(offset);
 
 				search = field === 'code' ? search.inCode() : field === 'name' ? search.inName() : search;
 
@@ -446,8 +453,8 @@ function registerArticleTools(server: McpServer, context: ToolContext, write: bo
 			annotations: readOnly,
 		},
 		({ office, article }) =>
-			run(async () => {
-				const items = (await articles(office).subArticles(article)).map(withoutCompany);
+			run(context, async (context) => {
+				const items = (await articles(context, office).subArticles(article)).map(withoutCompany);
 
 				return jsonResult({ items });
 			}),
@@ -461,7 +468,8 @@ function registerArticleTools(server: McpServer, context: ToolContext, write: bo
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(withoutCompany(await articles(office).get(code)))),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await articles(context, office).get(code)))),
 	);
 
 	if (!write) {
@@ -488,7 +496,9 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...input }) =>
-			run(async () => jsonResult(withoutCompany(await articles(office).create(definedOnly(input) as ArticleInput)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await articles(context, office).create(definedOnly(input) as ArticleInput))),
+			),
 	);
 
 	server.registerTool(
@@ -512,8 +522,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, subArticles, removeSubArticles, ...changes }) =>
-			run(async () => {
-				const resource = articles(office);
+			run(context, async (context) => {
+				const resource = articles(context, office);
 				const merged = subArticles === undefined ? undefined : mergeSubArticles(await resource.get(code), subArticles);
 				const article = await resource.update(code, {
 					...(definedOnly(changes) as ArticleChanges),
@@ -539,7 +549,8 @@ ${irreversibleRules}`,
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: irreversible,
 		},
-		({ office, code }) => run(async () => jsonResult({ code, status: await articles(office).delete(code) })),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult({ code, status: await articles(context, office).delete(code) })),
 	);
 
 	server.registerTool(
@@ -553,8 +564,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await articles(office).activate(code);
+			run(context, async (context) => {
+				await articles(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -562,7 +573,7 @@ ${writeRules}`,
 }
 
 function registerSalesArticleTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const salesArticles = (office: string | undefined): SalesArticleResource =>
+	const salesArticles = (context: ToolContext, office: string | undefined): SalesArticleResource =>
 		companyClient(context, office).salesArticles;
 	const id = guid.describe('GUID of the sales article.');
 
@@ -590,8 +601,8 @@ function registerSalesArticleTools(server: McpServer, context: ToolContext, writ
 			annotations: readOnly,
 		},
 		(input) =>
-			run(async () => {
-				let search = salesArticles(input.office).search(input.pattern).limit(input.limit).offset(input.offset);
+			run(context, async (context) => {
+				let search = salesArticles(context, input.office).search(input.pattern).limit(input.limit).offset(input.offset);
 
 				if (input.scope !== undefined) {
 					search = search.scope(input.scope);
@@ -627,7 +638,8 @@ function registerSalesArticleTools(server: McpServer, context: ToolContext, writ
 			inputSchema: z.object({ office: officeParameter, id }),
 			annotations: readOnly,
 		},
-		({ office, id }) => run(async () => jsonResult(withoutCompany(await salesArticles(office).get(id)))),
+		({ office, id }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await salesArticles(context, office).get(id)))),
 	);
 
 	server.registerTool(
@@ -638,7 +650,8 @@ function registerSalesArticleTools(server: McpServer, context: ToolContext, writ
 			inputSchema: z.object({ office: officeParameter }),
 			annotations: readOnly,
 		},
-		({ office }) => run(async () => jsonResult({ items: await salesArticles(office).cultures() })),
+		({ office }) =>
+			run(context, async (context) => jsonResult({ items: await salesArticles(context, office).cultures() })),
 	);
 
 	server.registerTool(
@@ -650,7 +663,9 @@ function registerSalesArticleTools(server: McpServer, context: ToolContext, writ
 			annotations: readOnly,
 		},
 		({ office, fileType }) =>
-			run(async () => jsonResult(fileResult(await salesArticles(office).export(fileType), fileType))),
+			run(context, async (context) =>
+				jsonResult(fileResult(await salesArticles(context, office).export(fileType), fileType)),
+			),
 	);
 
 	if (!write) {
@@ -673,8 +688,10 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...input }) =>
-			run(async () =>
-				jsonResult(withoutCompany(await salesArticles(office).create(definedOnly(input) as SalesArticleInput))),
+			run(context, async (context) =>
+				jsonResult(
+					withoutCompany(await salesArticles(context, office).create(definedOnly(input) as SalesArticleInput)),
+				),
 			),
 	);
 
@@ -699,8 +716,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, id, translations, ...changes }) =>
-			run(async () => {
-				const resource = salesArticles(office);
+			run(context, async (context) => {
+				const resource = salesArticles(context, office);
 				const current = await resource.get(id);
 				const values = definedOnly(changes);
 				const names: Record<string, string> = { ...current.translations };
@@ -742,8 +759,8 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, id, version }) =>
-			run(async () => {
-				await salesArticles(office).delete(id, version);
+			run(context, async (context) => {
+				await salesArticles(context, office).delete(id, version);
 
 				return jsonResult({ id, deleted: true });
 			}),
@@ -765,10 +782,10 @@ ${writeRules}`,
 			annotations: { ...update, idempotentHint: false },
 		},
 		({ office, fileType, contents }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const file = fileType === 'csv' ? contents : new Uint8Array(Buffer.from(contents, 'base64'));
 
-				return jsonResult({ rows: await salesArticles(office).import(file, fileType) });
+				return jsonResult({ rows: await salesArticles(context, office).import(file, fileType) });
 			}),
 	);
 }

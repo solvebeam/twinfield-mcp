@@ -251,7 +251,11 @@ export function registerLedgerTools(server: McpServer, context: ToolContext, wri
 }
 
 function registerGeneralLedgerAccountTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const accounts = (office: string | undefined, type: 'BAS' | 'PNL'): GeneralLedgerAccountResource => {
+	const accounts = (
+		context: ToolContext,
+		office: string | undefined,
+		type: 'BAS' | 'PNL',
+	): GeneralLedgerAccountResource => {
 		const company = companyClient(context, office);
 
 		return type === 'BAS' ? company.balanceSheetAccounts : company.profitAndLossAccounts;
@@ -274,8 +278,8 @@ function registerGeneralLedgerAccountTools(server: McpServer, context: ToolConte
 			annotations: readOnly,
 		},
 		({ office, type, pattern, group, includeHidden, modifiedSince, ...page }) =>
-			run(async () => {
-				let search = accounts(office, type).search(pattern);
+			run(context, async (context) => {
+				let search = accounts(context, office, type).search(pattern);
 
 				if (group !== undefined) {
 					search = search.group(group);
@@ -305,7 +309,7 @@ function registerGeneralLedgerAccountTools(server: McpServer, context: ToolConte
 			annotations: readOnly,
 		},
 		({ office, code, type }) =>
-			run(async () => {
+			run(context, async (context) => {
 				const { resource } = await findAccount(companyClient(context, office), code, type);
 
 				return jsonResult(withoutCompany(await resource.get(code)));
@@ -333,10 +337,13 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, type, childValidations: validations, ...account }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					withoutCompany(
-						await accounts(office, type).create({ ...account, childValidations: childValidations(validations) }),
+						await accounts(context, office, type).create({
+							...account,
+							childValidations: childValidations(validations),
+						}),
 					),
 				),
 			),
@@ -359,10 +366,13 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, type, code, childValidations: validations, ...changes }) =>
-			run(async () =>
+			run(context, async (context) =>
 				jsonResult(
 					withoutCompany(
-						await accounts(office, type).update(code, { ...changes, childValidations: childValidations(validations) }),
+						await accounts(context, office, type).update(code, {
+							...changes,
+							childValidations: childValidations(validations),
+						}),
 					),
 				),
 			),
@@ -381,7 +391,7 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, type, code }) =>
-			run(async () => jsonResult({ code, result: await accounts(office, type).delete(code) })),
+			run(context, async (context) => jsonResult({ code, result: await accounts(context, office, type).delete(code) })),
 	);
 
 	server.registerTool(
@@ -395,8 +405,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, type, code }) =>
-			run(async () => {
-				await accounts(office, type).activate(code);
+			run(context, async (context) => {
+				await accounts(context, office, type).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -404,7 +414,8 @@ ${writeRules}`,
 }
 
 function registerCostCenterTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const costCenters = (office: string | undefined): CostCenterResource => companyClient(context, office).costCenters;
+	const costCenters = (context: ToolContext, office: string | undefined): CostCenterResource =>
+		companyClient(context, office).costCenters;
 	const code = z.string().min(1).describe('Cost center code, e.g. `100`.');
 
 	server.registerTool(
@@ -417,8 +428,8 @@ function registerCostCenterTools(server: McpServer, context: ToolContext, write:
 			annotations: readOnly,
 		},
 		({ office, pattern, modifiedSince, ...page }) =>
-			run(async () => {
-				let search = costCenters(office).search(pattern);
+			run(context, async (context) => {
+				let search = costCenters(context, office).search(pattern);
 
 				if (modifiedSince !== undefined) {
 					search = search.modifiedSince(modifiedSince);
@@ -436,7 +447,8 @@ function registerCostCenterTools(server: McpServer, context: ToolContext, write:
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(withoutCompany(await costCenters(office).get(code)))),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await costCenters(context, office).get(code)))),
 	);
 
 	if (!write) {
@@ -454,7 +466,9 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, ...costCenter }) =>
-			run(async () => jsonResult(withoutCompany(await costCenters(office).create(costCenter)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await costCenters(context, office).create(costCenter))),
+			),
 	);
 
 	server.registerTool(
@@ -468,7 +482,9 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, name }) =>
-			run(async () => jsonResult(withoutCompany(await costCenters(office).update(code, { name })))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await costCenters(context, office).update(code, { name }))),
+			),
 	);
 
 	server.registerTool(
@@ -483,7 +499,8 @@ ${irreversibleRules}`,
 			inputSchema: z.object({ office: officeParameter, code }),
 			annotations: irreversible,
 		},
-		({ office, code }) => run(async () => jsonResult({ code, result: await costCenters(office).delete(code) })),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult({ code, result: await costCenters(context, office).delete(code) })),
 	);
 
 	server.registerTool(
@@ -497,8 +514,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await costCenters(office).activate(code);
+			run(context, async (context) => {
+				await costCenters(context, office).activate(code);
 
 				return jsonResult({ code, status: 'active' });
 			}),
@@ -506,7 +523,8 @@ ${writeRules}`,
 }
 
 function registerDimensionTypeTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const types = (office: string | undefined): DimensionTypeResource => companyClient(context, office).dimensionTypes;
+	const types = (context: ToolContext, office: string | undefined): DimensionTypeResource =>
+		companyClient(context, office).dimensionTypes;
 	const code = z
 		.string()
 		.min(1)
@@ -529,8 +547,8 @@ function registerDimensionTypeTools(server: McpServer, context: ToolContext, wri
 			annotations: readOnly,
 		},
 		({ office, pattern, financialLevel, ofDimension, ...page }) =>
-			run(async () => {
-				let search = types(office).search(pattern);
+			run(context, async (context) => {
+				let search = types(context, office).search(pattern);
 
 				if (financialLevel !== undefined) {
 					search = search.financialLevel(financialLevel);
@@ -557,8 +575,8 @@ function registerDimensionTypeTools(server: McpServer, context: ToolContext, wri
 			annotations: readOnly,
 		},
 		({ office, code, checkCode }) =>
-			run(async () => {
-				const type = await types(office).get(code);
+			run(context, async (context) => {
+				const type = await types(context, office).get(code);
 
 				return jsonResult({
 					...withoutCompany(type),
@@ -595,12 +613,13 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () => jsonResult(withoutCompany(await types(office).update(code, changes)))),
+			run(context, async (context) => jsonResult(withoutCompany(await types(context, office).update(code, changes)))),
 	);
 }
 
 function registerDimensionGroupTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const groups = (office: string | undefined): DimensionGroupResource => companyClient(context, office).dimensionGroups;
+	const groups = (context: ToolContext, office: string | undefined): DimensionGroupResource =>
+		companyClient(context, office).dimensionGroups;
 	const code = sharedCode.describe('Dimension group code, e.g. `NL-CUSTOMERS`.');
 	const dimension = z.object({
 		type: z.string().min(1).describe('Dimension type, e.g. `DEB`, `CRD`, `KPL` or `PNL`.'),
@@ -621,8 +640,8 @@ function registerDimensionGroupTools(server: McpServer, context: ToolContext, wr
 			annotations: readOnly,
 		},
 		({ office, pattern, dimensionType, ...page }) =>
-			run(async () => {
-				let search = groups(office).search(pattern);
+			run(context, async (context) => {
+				let search = groups(context, office).search(pattern);
 
 				if (dimensionType !== undefined) {
 					search = search.dimensionType(dimensionType);
@@ -640,7 +659,8 @@ function registerDimensionGroupTools(server: McpServer, context: ToolContext, wr
 			inputSchema: z.object({ office: officeParameter, code: z.string().min(1).describe('Dimension group code.') }),
 			annotations: readOnly,
 		},
-		({ office, code }) => run(async () => jsonResult(withoutCompany(await groups(office).get(code)))),
+		({ office, code }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await groups(context, office).get(code)))),
 	);
 
 	if (!write) {
@@ -663,7 +683,8 @@ ${writeRules}`,
 			}),
 			annotations: create,
 		},
-		({ office, ...group }) => run(async () => jsonResult(withoutCompany(await groups(office).create(group)))),
+		({ office, ...group }) =>
+			run(context, async (context) => jsonResult(withoutCompany(await groups(context, office).create(group)))),
 	);
 
 	server.registerTool(
@@ -685,7 +706,7 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, ...changes }) =>
-			run(async () => jsonResult(withoutCompany(await groups(office).update(code, changes)))),
+			run(context, async (context) => jsonResult(withoutCompany(await groups(context, office).update(code, changes)))),
 	);
 
 	server.registerTool(
@@ -701,8 +722,8 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await groups(office).delete(code);
+			run(context, async (context) => {
+				await groups(context, office).delete(code);
 
 				return jsonResult({ code, status: 'deleted' });
 			}),
@@ -710,7 +731,8 @@ ${irreversibleRules}`,
 }
 
 function registerHierarchyTools(server: McpServer, context: ToolContext, write: boolean): void {
-	const hierarchies = (office: string | undefined): HierarchyResource => companyClient(context, office).hierarchies;
+	const hierarchies = (context: ToolContext, office: string | undefined): HierarchyResource =>
+		companyClient(context, office).hierarchies;
 	const code = z.string().min(1).describe('Code of the reporting structure, e.g. `RGS`.');
 	const organisationWide =
 		'Reporting structures belong to the organisation: every office has the same nodes, only the bound accounts differ per office.';
@@ -724,7 +746,7 @@ function registerHierarchyTools(server: McpServer, context: ToolContext, write: 
 			annotations: readOnly,
 		},
 		({ office, pattern, ...page }) =>
-			run(async () => jsonResult(await searchPage(hierarchies(office).search(pattern), page))),
+			run(context, async (context) => jsonResult(await searchPage(hierarchies(context, office).search(pattern), page))),
 	);
 
 	server.registerTool(
@@ -737,7 +759,9 @@ function registerHierarchyTools(server: McpServer, context: ToolContext, write: 
 			annotations: readOnly,
 		},
 		({ office, hierarchy, pattern, ...page }) =>
-			run(async () => jsonResult(await searchPage(hierarchies(office).searchNodes(hierarchy, pattern), page))),
+			run(context, async (context) =>
+				jsonResult(await searchPage(hierarchies(context, office).searchNodes(hierarchy, pattern), page)),
+			),
 	);
 
 	server.registerTool(
@@ -755,7 +779,8 @@ function registerHierarchyTools(server: McpServer, context: ToolContext, write: 
 			}),
 			annotations: readOnly,
 		},
-		({ office, code, tree }) => run(async () => jsonResult(hierarchyResult(await hierarchies(office).get(code), tree))),
+		({ office, code, tree }) =>
+			run(context, async (context) => jsonResult(hierarchyResult(await hierarchies(context, office).get(code), tree))),
 	);
 
 	if (!write) {
@@ -786,8 +811,8 @@ ${writeRules}`,
 			annotations: create,
 		},
 		({ office, code, name, description, nodes, accessRights: rights }) =>
-			run(async () => {
-				const resource = hierarchies(office);
+			run(context, async (context) => {
+				const resource = hierarchies(context, office);
 
 				if ((await resource.find(code)) !== undefined) {
 					throw new Error(`Reporting structure ${code} already exists: use update-hierarchy.`);
@@ -834,8 +859,8 @@ ${writeRules}`,
 			annotations: update,
 		},
 		({ office, code, name, description, addNodes: added, changeNodes, removeNodes, accessRights: rights }) =>
-			run(async () => {
-				const saved = await hierarchies(office).update(code, (current) => {
+			run(context, async (context) => {
+				const saved = await hierarchies(context, office).update(code, (current) => {
 					let input: HierarchyInput = {
 						...current,
 						...(name === undefined ? {} : { name }),
@@ -893,8 +918,8 @@ ${writeRules}`,
 				annotations: update,
 			},
 			({ office, hierarchy, node, accounts }) =>
-				run(async () => {
-					const resource = hierarchies(office);
+				run(context, async (context) => {
+					const resource = hierarchies(context, office);
 					const found = findHierarchyNode(await resource.get(hierarchy), node);
 
 					if (found === undefined) {
@@ -921,8 +946,8 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await hierarchies(office).hide(code);
+			run(context, async (context) => {
+				await hierarchies(context, office).hide(code);
 
 				return jsonResult({ code, status: 'hidden' });
 			}),
@@ -941,8 +966,8 @@ ${irreversibleRules}`,
 			annotations: irreversible,
 		},
 		({ office, code }) =>
-			run(async () => {
-				await hierarchies(office).delete(code);
+			run(context, async (context) => {
+				await hierarchies(context, office).delete(code);
 
 				return jsonResult({ code, status: 'deleted' });
 			}),
@@ -971,7 +996,7 @@ function registerLedgerAccountTools(server: McpServer, context: ToolContext): vo
 			annotations: readOnly,
 		},
 		({ office, pattern, types, modifiedSince, orderBy, ascending, limit, offset }) =>
-			run(async () => {
+			run(context, async (context) => {
 				let search = companyClient(context, office).ledgerAccounts.search(pattern).limit(limit).offset(offset);
 
 				if (types !== undefined) {
@@ -1005,6 +1030,8 @@ function registerLedgerAccountTools(server: McpServer, context: ToolContext): vo
 			annotations: readOnly,
 		},
 		({ office, id }) =>
-			run(async () => jsonResult(withoutCompany(await companyClient(context, office).ledgerAccounts.get(id)))),
+			run(context, async (context) =>
+				jsonResult(withoutCompany(await companyClient(context, office).ledgerAccounts.get(id))),
+			),
 	);
 }
