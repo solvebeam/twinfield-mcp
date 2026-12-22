@@ -5,12 +5,12 @@
  *
  * It logs in with `defaultCredentials()` of the Twinfield SDK: the profile of `npx twf login` (no client ID of your
  * own needed), or `TWINFIELD_REFRESH_TOKEN` with a client ID and secret. `TWINFIELD_OFFICE` sets the default office,
- * and `TWINFIELD_WRITE=1` turns on the write tools.
+ * `TWINFIELD_WRITE=1` turns on the write tools, and `TWINFIELD_TOOLSETS` limits the toolsets.
  */
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { Twinfield } from '@solvebeam/twinfield';
 import { defaultCredentials } from '@solvebeam/twinfield/node';
-import { createTwinfieldMcpServer } from './server.js';
+import { createTwinfieldMcpServer, parseToolsets } from './server.js';
 
 try {
 	const twinfield = new Twinfield({ tokens: await defaultCredentials() });
@@ -18,6 +18,7 @@ try {
 		twinfield,
 		defaultOffice: process.env.TWINFIELD_OFFICE,
 		write: process.env.TWINFIELD_WRITE === '1',
+		toolsets: parseToolsets(process.env.TWINFIELD_TOOLSETS),
 	});
 
 	await server.connect(new StdioServerTransport());

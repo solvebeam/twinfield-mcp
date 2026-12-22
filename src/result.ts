@@ -1,5 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
-import { ProcessXmlError } from '@solvebeam/twinfield';
+import { PayAndCollectError, ProcessXmlError } from '@solvebeam/twinfield';
 
 /** A tool result with a value as JSON text, and the same value as structured content when it is an object. */
 export function jsonResult(value: unknown): CallToolResult {
@@ -27,7 +27,27 @@ export function errorResult(error: unknown): CallToolResult {
 	const content: CallToolResult['content'] = [{ type: 'text', text: message }];
 
 	if (error instanceof ProcessXmlError) {
+		const messages = error.result.messages();
+
+		if (messages.length > 0) {
+			content.push({
+				type: 'text',
+				text: messages.map(({ type, path, text }) => `${type} at ${path}: ${text}`).join('\n'),
+			});
+		}
+
+		if (messages.length > 0 && messages.every(({ type }) => type === 'warning')) {
+			content.push({
+				type: 'text',
+				text: 'Twinfield did not save it because of these warnings. Show them to the user. When this tool has `ignoreWarnings` and the user agrees, call again with `ignoreWarnings: true`; otherwise the cause has to be fixed first.',
+			});
+		}
+
 		content.push({ type: 'text', text: error.result.xml });
+	}
+
+	if (error instanceof PayAndCollectError && error.messages.length > 1) {
+		content.push({ type: 'text', text: error.messages.map(({ type, text }) => `${type}: ${text}`).join('\n') });
 	}
 
 	return { isError: true, content };

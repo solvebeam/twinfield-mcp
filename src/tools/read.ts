@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { run, textResult } from '../result.js';
 import { readOnly } from './annotations.js';
+import { escapeXml } from './shared.js';
 
 /** The ProcessXml read requests and their elements after `<type>`, as documented by Twinfield. */
 const readTypes = {
@@ -60,8 +61,4 @@ export function registerReadTools(server: McpServer, context: ToolContext): void
 				return textResult(result.xml);
 			}),
 	);
-}
-
-function escapeXml(value: string): string {
-	return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
