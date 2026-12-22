@@ -128,8 +128,10 @@ Create a server per user: the tools act with the access of the Twinfield login o
 
 We are not the only ones. Checked on 22 December 2026 from their own websites and READMEs, we have not used them. Something missing or wrong? Open an issue or a pull request.
 
-- [iwebdevnl/twinfield-ai-connect](https://github.com/iwebdevnl/twinfield-ai-connect): Twinfield AI Connect by iWebDevelopment. Hosted, reads and writes after your approval, paid per user.
+- [iwebdevnl/twinfield-ai-connect](https://github.com/iwebdevnl/twinfield-ai-connect): Twinfield AI Connect by iWebDevelopment. Hosted, reads and writes after your approval. The free tier only reads.
 - [Konnekta](https://konnekta.nl/koppelingen/claude-twinfield): hosted, reads and writes, with a free tier. Also for other accounting software.
+- [Steckr](https://steckr.io/koppelingen/twinfield): hosted, reads, and writes when you turn it on. In beta, paid per team.
+- [Peliqan](https://peliqan.io/blog/twinfield-mcp): hosted, reads from a copy in a data warehouse. Needs your own Twinfield client ID.
 - [Apideck MCP Server](https://www.apideck.com/mcp-server/twinfield): hosted, one data model for many accounting packages.
 - [CodeMill-Solutions/twinfield-mcp](https://github.com/CodeMill-Solutions/twinfield-mcp): local, reads and writes, drafts by default. Needs your own Twinfield client ID. MIT.
 - [JensMyParcel/twinfield-mcp](https://github.com/JensMyParcel/twinfield-mcp): local, reads and writes, with a tool for nearly every operation of the web services. Needs your own Twinfield client ID.
