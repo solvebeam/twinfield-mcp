@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { run, textResult } from '../result.js';
@@ -31,14 +31,14 @@ export function registerReadTools(server: McpServer, context: ToolContext): void
 		{
 			title: 'Read (ProcessXml)',
 			description,
-			inputSchema: {
+			inputSchema: z.object({
 				office: officeParameter,
 				type: z.enum(Object.keys(readTypes) as [ReadType, ...ReadType[]]),
 				dimtype: z.string().optional().describe('For `dimensions`: the dimension type, e.g. `DEB`.'),
 				code: z.string().min(1).describe('The code: of the dimension, day book, invoice type, article, …'),
 				number: z.string().optional().describe('For `transaction`: the transaction number.'),
 				invoicenumber: z.string().optional().describe('For `salesinvoice`: the invoice number.'),
-			},
+			}),
 			annotations: { readOnlyHint: true, openWorldHint: true },
 		},
 		({ office, type, ...values }) =>

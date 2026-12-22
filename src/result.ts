@@ -1,4 +1,4 @@
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult } from '@modelcontextprotocol/server';
 import { ProcessXmlError } from '@solvebeam/twinfield';
 
 /** A tool result with a value as JSON text, and the same value as structured content when it is an object. */

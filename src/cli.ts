@@ -6,7 +6,7 @@
  * It logs in with `defaultCredentials()` of the Twinfield SDK: the profile of `npx twf login` (no client ID of your
  * own needed), or `TWINFIELD_REFRESH_TOKEN` with a client ID and secret. `TWINFIELD_OFFICE` sets the default office.
  */
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { Twinfield } from '@solvebeam/twinfield';
 import { defaultCredentials } from '@solvebeam/twinfield/node';
 import { createTwinfieldMcpServer } from './server.js';

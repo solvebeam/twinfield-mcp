@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { FinderType } from '@solvebeam/twinfield';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
@@ -24,7 +24,7 @@ export function registerFinderTools(server: McpServer, context: ToolContext): vo
 		{
 			title: 'Finder search',
 			description,
-			inputSchema: {
+			inputSchema: z.object({
 				office: officeParameter,
 				type: z.enum(finderTypes).describe('The Finder type, e.g. `DIM`.'),
 				pattern: z
@@ -38,7 +38,7 @@ export function registerFinderTools(server: McpServer, context: ToolContext): vo
 					.describe('Finder options, e.g. `{ "dimtype": "DEB" }` or `{ "includehidden": "1" }` for hidden items too.'),
 				limit: z.number().int().min(1).max(1000).default(100).describe('The maximum number of rows.'),
 				offset: z.number().int().min(0).default(0).describe('The number of rows to skip, for the next page.'),
-			},
+			}),
 			annotations: { readOnlyHint: true, openWorldHint: true },
 		},
 		({ office, type, pattern, field, options, limit, offset }) =>

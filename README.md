@@ -62,7 +62,7 @@ All tools are read-only and say so with the `readOnlyHint` annotation.
 
 ## Use it in your own server
 
-`createTwinfieldMcpServer()` returns an `McpServer` of the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk). It runs wherever the Twinfield SDK runs: Node.js 22+, Cloudflare Workers, Bun and Deno.
+`createTwinfieldMcpServer()` returns an `McpServer` of version 2 of the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk). It runs wherever the Twinfield SDK runs: Node.js 22+, Cloudflare Workers, Bun and Deno.
 
 ```ts
 import { RefreshTokenProvider, Twinfield } from '@solvebeam/twinfield';
@@ -71,7 +71,17 @@ import { createTwinfieldMcpServer } from '@solvebeam/twinfield-mcp';
 const twinfield = new Twinfield({ tokens: new RefreshTokenProvider({ oauth, refreshToken }) });
 const server = createTwinfieldMcpServer({ twinfield, defaultOffice: '1000' });
 
-await server.connect(transport); // e.g. Streamable HTTP
+await server.connect(transport);
+```
+
+Over HTTP, e.g. in a Cloudflare Worker, pass it to `createMcpHandler()` of the MCP SDK, which makes a server per request:
+
+```ts
+import { createMcpHandler } from '@modelcontextprotocol/server';
+
+const handler = createMcpHandler(() => createTwinfieldMcpServer({ twinfield }));
+
+return handler.fetch(request);
 ```
 
 Create a server per user: the tools act with the access of the Twinfield login of the client.

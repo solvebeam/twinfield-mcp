@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
 import { jsonResult, run } from '../result.js';
@@ -10,10 +10,10 @@ export function registerPeriodTools(server: McpServer, context: ToolContext): vo
 			title: 'List periods',
 			description:
 				'The financial years of an office, or with `year` the periods of that year: number, name, end date and whether it is open. Period 0 is the opening balance, 55 the preceding journal entries.',
-			inputSchema: {
+			inputSchema: z.object({
 				office: officeParameter,
 				year: z.number().int().min(1900).max(2999).optional().describe('The year, e.g. `2026`. Omit for the years.'),
-			},
+			}),
 			annotations: { readOnlyHint: true, openWorldHint: true },
 		},
 		({ office, year }) =>

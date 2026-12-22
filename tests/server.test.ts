@@ -72,7 +72,7 @@ describe('list-offices', () => {
 		const result = await call('list-offices');
 
 		expect(result.isError).toBeUndefined();
-		expect(result.structuredContent?.offices).toContainEqual({
+		expect((result.structuredContent as { offices: unknown[] }).offices).toContainEqual({
 			code: '1000',
 			name: 'Example Holding B.V.',
 			companyId: '0f8fad5b-d9cb-469f-a165-70867728950e',
@@ -99,7 +99,7 @@ describe('browse', () => {
 
 		expect(result.isError).toBeUndefined();
 		expect(result.structuredContent).toMatchObject({ totalRows: 3, truncated: true });
-		expect(result.structuredContent?.rows).toHaveLength(2);
+		expect((result.structuredContent as { rows: unknown[] }).rows).toHaveLength(2);
 		expect(processXmlRequest(requests[0])).toContain('<from>2026/00</from><to>2026/55</to>');
 	});
 

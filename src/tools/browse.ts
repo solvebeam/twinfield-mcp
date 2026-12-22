@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { BrowseCode, browseCodeLabel } from '@solvebeam/twinfield';
 import { z } from 'zod';
 import { companyClient, officeParameter, type ToolContext } from '../context.js';
@@ -34,7 +34,7 @@ Browse codes:
 ${browseCodes}
 
 See https://developers.twinfield.com/documentation/api/request-data/browse-data`,
-			inputSchema: { office: officeParameter, code: codeParameter },
+			inputSchema: z.object({ office: officeParameter, code: codeParameter }),
 			annotations: readOnly,
 		},
 		({ office, code }) =>
@@ -51,13 +51,13 @@ See https://developers.twinfield.com/documentation/api/request-data/browse-data`
 			title: 'List browse fields',
 			description:
 				'The browse fields with their data type, and for fields with a fixed list of values (e.g. `fin.trs.head.status`) the values to use in a criterion.',
-			inputSchema: {
+			inputSchema: z.object({
 				office: officeParameter,
 				prefix: z
 					.string()
 					.optional()
 					.describe('Only fields that start with this, e.g. `fin.trs.head.` or `fin.trs.line.matchstatus`.'),
-			},
+			}),
 			annotations: readOnly,
 		},
 		({ office, prefix }) =>
@@ -81,7 +81,7 @@ See https://developers.twinfield.com/documentation/api/request-data/browse-data`
 - A whole year: \`between\` \`2026/00\` and \`2026/55\`.
 
 Call get-browse-definition first for the fields of a browse code.`,
-			inputSchema: {
+			inputSchema: z.object({
 				office: officeParameter,
 				code: codeParameter,
 				columns: z.array(z.string()).min(1).describe('The fields in the result, in this order.'),
@@ -98,7 +98,7 @@ Call get-browse-definition first for the fields of a browse code.`,
 					.max(5000)
 					.default(500)
 					.describe('Return at most this many rows; `totalRows` says how many there are.'),
-			},
+			}),
 			annotations: readOnly,
 		},
 		({ office, code, columns, criteria, sort, maxRows }) =>

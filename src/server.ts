@@ -1,4 +1,4 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/server';
 import type { Twinfield } from '@solvebeam/twinfield';
 import type { ToolContext } from './context.js';
 import { registerBrowseTools } from './tools/browse.js';
