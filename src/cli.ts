@@ -4,7 +4,8 @@
  * The Twinfield MCP server over stdio, for Claude Desktop, Claude Code, Cursor and other local MCP clients.
  *
  * It logs in with `defaultCredentials()` of the Twinfield SDK: the profile of `npx twf login` (no client ID of your
- * own needed), or `TWINFIELD_REFRESH_TOKEN` with a client ID and secret. `TWINFIELD_OFFICE` sets the default office.
+ * own needed), or `TWINFIELD_REFRESH_TOKEN` with a client ID and secret. `TWINFIELD_OFFICE` sets the default office,
+ * and `TWINFIELD_WRITE=1` turns on the write tools.
  */
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { Twinfield } from '@solvebeam/twinfield';
@@ -13,7 +14,11 @@ import { createTwinfieldMcpServer } from './server.js';
 
 try {
 	const twinfield = new Twinfield({ tokens: await defaultCredentials() });
-	const server = createTwinfieldMcpServer({ twinfield, defaultOffice: process.env.TWINFIELD_OFFICE });
+	const server = createTwinfieldMcpServer({
+		twinfield,
+		defaultOffice: process.env.TWINFIELD_OFFICE,
+		write: process.env.TWINFIELD_WRITE === '1',
+	});
 
 	await server.connect(new StdioServerTransport());
 } catch (error) {

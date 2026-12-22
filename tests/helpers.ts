@@ -9,7 +9,7 @@ export function xmlResponse(xml: string): Response {
 }
 
 /** An MCP client connected to a Twinfield MCP server whose `fetch` answers with the given responses in order. */
-export async function connect(options: { responses?: Response[]; defaultOffice?: string } = {}) {
+export async function connect(options: { responses?: Response[]; defaultOffice?: string; write?: boolean } = {}) {
 	const responses = [...(options.responses ?? [])];
 	const requests: string[] = [];
 	const fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -33,6 +33,7 @@ export async function connect(options: { responses?: Response[]; defaultOffice?:
 	const server = createTwinfieldMcpServer({
 		twinfield: new Twinfield({ tokens, fetch }),
 		defaultOffice: options.defaultOffice,
+		write: options.write,
 	});
 	const client = new Client({ name: 'test', version: '1.0.0' });
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

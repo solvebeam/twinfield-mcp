@@ -6,7 +6,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for [Tw
 - **Close to the Twinfield API**: the tools follow the Twinfield web services (Finder, browse data, ProcessXml) and use the Twinfield terms, so the [Twinfield documentation](https://developers.twinfield.com/documentation/api/) applies.
 - **Runs anywhere**: stdio with `npx`, or in your own server or Cloudflare Worker with `createTwinfieldMcpServer()`.
 
-> **Status:** read-only tools. Write tools (dimensions, draft transactions) follow. Until 1.0 the tools can still change.
+> **Status:** the write tools are in beta: tested with recorded Twinfield responses, not yet with a live company. Try them in a test company first. Until 1.0 the tools can still change.
 
 This is not an official product of Wolters Kluwer.
 
@@ -57,6 +57,7 @@ Or in the configuration of Claude Desktop, Cursor and others:
 | Environment variable | Description |
 | --- | --- |
 | `TWINFIELD_OFFICE` | The office to use when a tool call names none. Optional. |
+| `TWINFIELD_WRITE` | `1` turns on the write tools. Without it, the server is read-only. |
 | `TWINFIELD_PROFILE` | The profile of `twf login`, default `default`. |
 | `TWINFIELD_REFRESH_TOKEN` | Instead of `twf login`: a refresh token, with `TWINFIELD_CLIENT_ID` and `TWINFIELD_CLIENT_SECRET` (your own Twinfield client) or `TWINFIELD_CONNECT_CLIENT_ID` and `TWINFIELD_CONNECT_CLIENT_SECRET`. |
 
@@ -74,7 +75,28 @@ Or in the configuration of Claude Desktop, Cursor and others:
 | `list-periods` | The years of an office, or the periods of a year. |
 | `read` | One item with ProcessXml read, as Twinfield XML: a dimension, transaction, sales invoice, article, VAT code, user or project rate. |
 
-All tools are read-only and say so with the `readOnlyHint` annotation.
+These tools are read-only and say so with the `readOnlyHint` annotation.
+
+### Write tools (beta)
+
+Off by default. Online, you turn them on with a checkbox when you connect; locally, with `TWINFIELD_WRITE=1`.
+
+| Tool | Description |
+| --- | --- |
+| `create-sales-transaction`, `create-purchase-transaction` | Book an invoice or credit note, as a provisional transaction. |
+| `create-journal-transaction` | Make a journal entry, as a provisional transaction. |
+| `create-bank-transaction`, `create-cash-transaction` | Book a bank or cash statement, as a provisional transaction. |
+| `create-sales-invoice` | Make a concept sales invoice in Twinfield. |
+| `create-customer`, `create-supplier` | Add a customer or supplier. |
+| `update-customer`, `update-supplier` | Change the name, address, payment term, VAT code or website. |
+
+What they cannot do, on purpose:
+
+- **Make anything final.** A person posts the transaction or invoice in Twinfield. Provisional transactions do count in reports that include them.
+- **Delete or change transactions.**
+- **Set or change bank accounts and payment methods.** A forged invoice should never get an assistant to change an IBAN.
+
+The tools tell the assistant to show you what it will save, and to wait for your answer. Your MCP client can also ask you to approve each call: leave that on.
 
 ## Use it in your own server
 
@@ -85,7 +107,7 @@ import { RefreshTokenProvider, Twinfield } from '@solvebeam/twinfield';
 import { createTwinfieldMcpServer } from '@solvebeam/twinfield-mcp';
 
 const twinfield = new Twinfield({ tokens: new RefreshTokenProvider({ oauth, refreshToken }) });
-const server = createTwinfieldMcpServer({ twinfield, defaultOffice: '1000' });
+const server = createTwinfieldMcpServer({ twinfield, defaultOffice: '1000' }); // `write: true` adds the write tools
 
 await server.connect(transport);
 ```
@@ -112,7 +134,7 @@ We are not the only ones. Checked on 22 December 2026 from their own websites an
 - [CodeMill-Solutions/twinfield-mcp](https://github.com/CodeMill-Solutions/twinfield-mcp): local, reads and writes, drafts by default. Needs your own Twinfield client ID. MIT.
 - [JensMyParcel/twinfield-mcp](https://github.com/JensMyParcel/twinfield-mcp): local, reads and writes, with a tool for nearly every operation of the web services. Needs your own Twinfield client ID.
 
-What sets this one apart: it only reads, it needs no client ID of your own, and the tools are open source, so you can host them yourself.
+What sets this one apart: you choose whether it can write, it never makes anything final, it needs no client ID of your own, and the tools are open source, so you can host them yourself.
 
 ## Development
 
