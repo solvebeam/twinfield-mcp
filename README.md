@@ -10,7 +10,23 @@ A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for [Tw
 
 This is not an official product of Wolters Kluwer.
 
+## Use it online
+
+Add this address to Claude, ChatGPT or another MCP client, and log in with your Twinfield account. There is nothing to install:
+
+```text
+https://mcp.twinfield.solvebeam.com/mcp
+```
+
+For Claude Code:
+
+```sh
+claude mcp add --transport http twinfield https://mcp.twinfield.solvebeam.com/mcp
+```
+
 ## Use it locally
+
+> The package is not on npm yet. Until then, clone this repository, run `npm install`, and use `node dist/cli.js` instead of `npx -y @solvebeam/twinfield-mcp`.
 
 Log in once. You need a Twinfield account, but no client ID of your own:
 
@@ -85,6 +101,18 @@ return handler.fetch(request);
 ```
 
 Create a server per user: the tools act with the access of the Twinfield login of the client.
+
+## Alternatives
+
+We are not the only ones. Checked on 22 December 2026 from their own websites and READMEs, we have not used them. Something missing or wrong? Open an issue or a pull request.
+
+- [iwebdevnl/twinfield-ai-connect](https://github.com/iwebdevnl/twinfield-ai-connect): Twinfield AI Connect by iWebDevelopment. Hosted, reads and writes after your approval, paid per user.
+- [Konnekta](https://konnekta.nl/koppelingen/claude-twinfield): hosted, reads and writes, with a free tier. Also for other accounting software.
+- [Apideck MCP Server](https://www.apideck.com/mcp-server/twinfield): hosted, one data model for many accounting packages.
+- [CodeMill-Solutions/twinfield-mcp](https://github.com/CodeMill-Solutions/twinfield-mcp): local, reads and writes, drafts by default. Needs your own Twinfield client ID. MIT.
+- [JensMyParcel/twinfield-mcp](https://github.com/JensMyParcel/twinfield-mcp): local, reads and writes, with a tool for nearly every operation of the web services. Needs your own Twinfield client ID.
+
+What sets this one apart: it only reads, it needs no client ID of your own, and the tools are open source, so you can host them yourself.
 
 ## Development
 
