@@ -26,12 +26,10 @@ claude mcp add --transport http twinfield https://mcp.twinfield.solvebeam.com/mc
 
 ## Use it locally
 
-> The package is not on npm yet. Until then, clone this repository, run `npm install`, and use `node dist/cli.js` instead of `npx -y @solvebeam/twinfield-mcp`.
-
 Log in once. You need a Twinfield account, but no client ID of your own:
 
 ```sh
-npx twf login
+npx -p @solvebeam/twinfield twf login
 ```
 
 Then add the server to your MCP client, e.g. Claude Code:
@@ -85,7 +83,7 @@ Every toolset has read tools, and write tools that are only there when you turn 
 | `admin` | Users, currencies, a period. | Manage users and currencies; create years, open and close periods. |
 | `raw` | Command & Query queries, REST GET requests. | ProcessXml, Command & Query commands and any REST request, for what no other tool does. |
 
-Tools on the REST API need a login with the REST API scopes: `npx twf login --rest`.
+Tools on the REST API need a login with the REST API scopes: `npx -p @solvebeam/twinfield twf login --rest`.
 
 ### Writing
 

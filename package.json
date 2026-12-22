@@ -1,6 +1,6 @@
 {
 	"name": "@solvebeam/twinfield-mcp",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Model Context Protocol (MCP) server for Twinfield, built on the Twinfield JavaScript SDK. Run it locally with npx or host it yourself.",
 	"keywords": [
 		"twinfield",

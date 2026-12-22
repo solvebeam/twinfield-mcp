@@ -2,8 +2,8 @@
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 	"name": "io.github.solvebeam/twinfield",
 	"title": "Twinfield MCP by SolveBeam",
-	"description": "Read your Twinfield accounting data and, if you turn it on, prepare provisional transactions.",
-	"version": "0.1.0",
+	"description": "Twinfield accounting: read, and if you turn it on book, invoice, match, pay and more.",
+	"version": "0.2.0",
 	"websiteUrl": "https://mcp.twinfield.solvebeam.com/",
 	"repository": {
 		"url": "https://github.com/solvebeam/twinfield-mcp",

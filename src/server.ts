@@ -20,7 +20,7 @@ import { registerRelationTools } from './tools/relations.js';
 import { registerTransactionTools } from './tools/transactions.js';
 import { registerVatTools } from './tools/vat.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 type RegisterTools = (server: McpServer, context: ToolContext, write: boolean) => void;
 

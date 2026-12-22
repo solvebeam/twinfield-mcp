@@ -3,7 +3,7 @@
 /**
  * The Twinfield MCP server over stdio, for Claude Desktop, Claude Code, Cursor and other local MCP clients.
  *
- * It logs in with `defaultCredentials()` of the Twinfield SDK: the profile of `npx twf login` (no client ID of your
+ * It logs in with `defaultCredentials()` of the Twinfield SDK: the profile of `npx -p @solvebeam/twinfield twf login` (no client ID of your
  * own needed), or `TWINFIELD_REFRESH_TOKEN` with a client ID and secret. `TWINFIELD_OFFICE` sets the default office,
  * `TWINFIELD_WRITE=1` turns on the write tools, and `TWINFIELD_TOOLSETS` limits the toolsets.
  */
@@ -25,6 +25,6 @@ try {
 } catch (error) {
 	// stdout is the MCP channel: messages go to stderr.
 	console.error(error instanceof Error ? error.message : error);
-	console.error('Log in to Twinfield with: npx twf login');
+	console.error('Log in to Twinfield with: npx -p @solvebeam/twinfield twf login');
 	process.exit(1);
 }
